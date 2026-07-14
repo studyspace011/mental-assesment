@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>एडवांस मनोमेट्रिक मूल्यांकन विजार्ड</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-input: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-primary: #3b82f6;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --transition-speed: 0.25s;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --accent-primary: #60a5fa;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: background var(--transition-speed);
+        }
+
+        /* टॉप स्टैटिस्टिक्स बार */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            background: var(--bg-body);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .stat-lbl {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* हेडर एरिया */
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--accent-primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls-top {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select, input, button {
+            font-family: inherit;
+        }
+
+        .nav-dropdown {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* विजार्ड कार्ड */
+        .module-wizard-card {
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            background: var(--bg-body);
+            margin-bottom: 25px;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .module-title {
+            margin: 0;
+            color: var(--accent-primary);
+            font-size: 1.25rem;
+        }
+
+        .module-local-progress {
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: var(--accent-primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .question-block {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 12px;
+            display: block;
+            line-height: 1.5;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* नेविगेशन और यूटिलिटी बटन्स */
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .utility-zone {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .export-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--accent-primary); color: white; }
+        .btn-success { background: var(--accent-success); color: white; }
+        .btn-danger { background: var(--accent-danger); color: white; }
+        .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        button:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden-file-input { display: none; }
+
+        /* मोबाइल फ्रेंडली मीडिया क्वेरी */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .container { padding: 15px; border-radius: 12px; }
+            .header-area { flex-direction: column; align-items: stretch; }
+            .controls-top { width: 100%; justify-content: space-between; }
+            .nav-dropdown { flex-grow: 1; }
+            .utility-zone { flex-direction: column; align-items: stretch; }
+            .export-group { flex-direction: column; }
+            .nav-actions { width: 100%; }
+            .nav-actions button { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ओवरऑल प्रोग्रेस स्टैट्स बार -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="total-count-label">0 / 500</div>
+            <div class="stat-lbl">कुल हल किए गए प्रश्न</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="total-pct-label">0%</div>
+            <div class="stat-lbl">कुल पूर्णता प्रतिशत</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="active-mod-label">1 / 3</div>
+            <div class="stat-lbl">वर्तमान मॉड्यूल स्थान</div>
+        </div>
+    </div>
+
+    <!-- हेडर ज़ोन -->
+    <div class="header-area">
+        <h1>मनोमेट्रिक विजार्ड</h1>
+        <div class="controls-top">
+            <select id="module-jumper" class="nav-dropdown" onchange="jumpToModule(this.value)">
+                <!-- डायनामिकली जनरेट होगा -->
+            </select>
+            <button class="btn-secondary" onclick="toggleTheme()" id="themeBtn">🌙</button>
+        </div>
+    </div>
+
+    <!-- विजार्ड कंटेनर (एक बार में एक मॉड्यूल) -->
+    <div id="wizard-form-container"></div>
+
+    <!-- नेविगेशन बटन्स -->
+    <div class="nav-actions">
+        <button class="btn-secondary" id="btn-prev" onclick="changeModule(-1)">← PREVIOUS</button>
+        <button class="btn-primary" id="btn-next" onclick="changeModule(1)">NEXT →</button>
+    </div>
+
+    <!-- यूटिलिटी ज़ोन -->
+    <div class="utility-zone">
+        <div class="export-group">
+            <button class="btn-success" onclick="exportJSON('full')">पूर्ण JSON एक्सपोर्ट</button>
+            <button class="btn-primary" onclick="exportJSON('partial')">वर्तमान मॉड्यूल एक्सपोर्ट</button>
+            <button class="btn-secondary" onclick="triggerImport()">Import Data</button>
+            <input type="file" id="import-file-input" class="hidden-file-input" accept=".json" onchange="importJSON(event)">
+        </div>
+        <button class="btn-danger" onclick="hardReset()">HARD RESET</button>
+    </div>
+</div>
+
+<script>
+// प्रश्न बैंक - शुरुआती 3 मॉड्यूल (कुल 30 प्रश्न)
+const testData = [
+    {
+        moduleNum: 1,
+        moduleName: "पहचान (Identity)",
+        questions: [
+            { id: 1, type: "text", text: "1. जब आप अकेले होते हैं और कोई देख नहीं रहा होता, तो आप अपने आप को किस शब्द से संबोधित करते हैं? (Sentence Completion)" },
+            { id: 2, type: "mcq", text: "2. निम्नलिखित में से कौन सा वर्णन आपके लिए सबसे अजनबी लगता है?", options: ["क. एक ऐसा व्यक्ति जो अपने निर्णयों पर दृढ़ रहता है", "ख. एक ऐसा व्यक्ति जो अलग-अलग situations में अलग-अलग व्यक्तित्व प्रदर्शित करता है", "ग. एक ऐसा व्यक्ति जो अपनी भावनाओं को समझता है", "घ. एक ऐसा व्यक्ति जो सामाजिक अपेक्षाओं से स्वतंत्र है"] },
+            { id: 3, type: "text", text: "3. यदि आपके सभी सोशल मीडिया अकाउंट हमेशा के लिए डिलीट हो जाएं, तो आपको सबसे अधिक किस बात की चिंता होगी? (Scenario Based)" },
+            { id: 4, type: "text", text: "4. 'मैं वह व्यक्ति हूं जो...' – इस वाक्य को पांच अलग-अलग तरीकों से पूरा करें। (Sentence Completion)" },
+            { id: 5, type: "likert", text: "5. जब कोई आपकी आलोचना करता है जो आपके आत्म-चित्र से मेल नहीं खाती, तो आपकी आंतरिक प्रतिक्रिया क्या होती है? (Likert Scale: 1-7)" },
+            { id: 6, type: "mcq", text: "6. क्या आप अपने भविष्य के आत्म को वर्तमान के आत्म से अलग व्यक्ति मानते हैं? (Forced Choice)", options: ["हाँ", "नहीं"] },
+            { id: 7, type: "text", text: "7. आपकी पहचान का कितना प्रतिशत आपकी नौकरी/परीक्षा की तैयारी से बना है? (0-100%)" },
+            { id: 8, type: "mcq", text: "8. यदि आप कल से अपना नाम बदल सकते हैं और कोई पुरानी पहचान नहीं रहेगी, तो क्या आप अलग व्यक्ति बनना चाहेंगे? (द्वैतिक)", options: ["हाँ", "नहीं"] },
+            { id: 9, type: "text", text: "9. किस स्थिति में आपको सबसे अधिक 'असली' महसूस होता है? (Identity Ranking)" },
+            { id: 10, type: "text", text: "10. जब आप किसी नए समूह में शामिल होते हैं, तो आप आमतौर पर कितने समय तक अपनी वास्तविक राय छिपाते हैं? (Behavior Frequency)" }
+        ]
+    },
+    {
+        moduleNum: 2,
+        moduleName: "बचपन (Childhood)",
+        questions: [
+            { id: 11, type: "text", text: "11. बचपन में जब आप उदास होते थे, तो आमतौर पर क्या होता था? (Emotional Recall)" },
+            { id: 12, type: "number", text: "12. आपको किस उम्र में पहली बार यह एहसास हुआ कि आपके माता-पिता भी अपूर्ण हैं? (संख्या)" },
+            { id: 13, type: "text", text: "13. बचपन में कौन सी एक बात आपको सबसे अधिक सुरक्षित महसूस कराती थी? (Sentence Completion)" },
+            { id: 14, type: "likert", text: "14. क्या आपको बचपन में अक्सर 'बड़ों जैसा' व्यवहार करने के लिए कहा जाता था? (Likert Scale)" },
+            { id: 15, type: "mcq", text: "15. आपके घर में गलतियों का क्या परिणाम होता था? (MCQ)", options: ["कड़ी सज़ा", "सामान्य डांट", "समझाया जाना", "अनदेखा करना"] },
+            { id: 16, type: "likert", text: "16. क्या आपको लगता है कि आपको बचपन में जो प्यार मिला, वह आपकी जरूरतों के अनुरूप था? (Likert Scale)" },
+            { id: 17, type: "text", text: "17. बचपन का कोई एक दिन जो आज भी अप्रत्याशित रूप से याद आता है – वह कौन सा था? (प्रतिबिंब)" },
+            { id: 18, type: "mcq", text: "18. आपके माता-पिता ने आपकी भावनाओं को किस तरह संभाला? (MCQ)", options: ["सहानुभूति से", "क्रोध/चिड़चिड़ेपन से", "तार्किक रूप से", "पूरी तरह इग्नोर किया"] },
+            { id: 19, type: "likert", text: "19. क्या आप बचपन में अक्सर अपने परिवार की भावनात्मक जरूरतों को अपनी जरूरतों से ऊपर रखते थे? (Likert Scale)" },
+            { id: 20, type: "text", text: "20. आपके बचपन के घर में 'शांति' शब्द का क्या अर्थ था? (Sentence Completion)" }
+        ]
+    },
+    {
+        moduleNum: 3,
+        moduleName: "व्यक्तित्व (Personality)",
+        questions: [
+            { id: 21, type: "text", text: "21. एक नई जगह पर जाने से पहले आप क्या करते हैं? (Behavior Frequency)" },
+            { id: 22, type: "text", text: "22. जब कोई आपकी योजना को अचानक बदल देता है, तो आपकी पहली प्रतिक्रिया क्या है? (Emotional Recall)" },
+            { id: 23, type: "likert", text: "23. क्या आप अक्सर दूसरों की भावनाओं को उनसे पहले समझ जाते हैं? (Likert Scale)" },
+            { id: 24, type: "mcq", text: "24. आप किसे अधिक थकावट देता है: लोगों के बीच रहना या अकेले रहना? (Forced Choice)", options: ["लोगों के बीच रहना", "अकेले रहना"] },
+            { id: 25, type: "text", text: "25. 'व्यवस्था' शब्द सुनते ही आपके मन में क्या आता है? (Sentence Completion)" },
+            { id: 26, type: "likert", text: "26. क्या आप अक्सर एक ही समय में कई संभावनाओं के बारे में सोचते हैं? (Likert Scale)" },
+            { id: 27, type: "mcq", text: "27. जब कोई आपसे असहमत होता है, तो आप आमतौर पर क्या करते हैं? (MCQ)", options: ["बहस करता हूँ", "चुप हो जाता हूँ", "लॉजिक से समझाने की कोशिश करता हूँ", "सामने वाले के नज़रिए को समझने की कोशिश करता हूँ"] },
+            { id: 28, type: "likert", text: "28. क्या आप अपने कमरे/कार्यस्थल को एक निश्चित तरीके से रखने के लिए मजबूर महसूस करते हैं? (Likert Scale)" },
+            { id: 29, type: "text", text: "29. नई जानकारी सुनते ही आपका मन क्या करता है? (MCQ)" },
+            { id: 30, type: "likert", text: "30. क्या आप अपने निर्णयों पर पछतावे के बिना दृढ़ रह सकते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 4,
+        "moduleName": "मूल्य (Core Values)",
+        "questions": [
+            { "id": 31, "type": "ranking", "text": "31. निम्नलिखित में से केवल तीन चुनें जो आपके लिए सबसे महत्वपूर्ण हैं और उन्हें क्रम में लगाएं: (Identity Ranking)", "options": ["सम्मान", "शांति", "सच्चाई", "धन", "सुरक्षा", "स्वतंत्रता", "प्रेम", "ज्ञान", "शक्ति", "स्वास्थ्य"] },
+            { "id": 32, "type": "forced-choice", "text": "32. यदि आपको अपने परिवार की इच्छा और अपनी नैतिकता के बीच चुनना हो, तो आप क्या चुनेंगे? (नैतिक दुविधा)", "options": ["परिवार की इच्छा", "अपनी नैतिकता"] },
+            { "id": 33, "type": "likert", "text": "33. क्या आप कभी किसी ऐसे व्यक्ति से ईर्ष्या करते हैं जो आपके मूल्यों का पालन नहीं करता फिर भी सफल है? (Likert Scale)" },
+            { "id": 34, "type": "text", "text": "34. \"सफलता\" का अर्थ आपके लिए क्या है? (Sentence Completion)" },
+            { "id": 35, "type": "text", "text": "35. आप किस चीज के लिए अपनी जिंदगी का एक साल दे सकते हैं? (प्रतिबिंब)" },
+            { "id": 36, "type": "likert", "text": "36. क्या आपके कार्यस्थल/परीक्षा की तैयारी के मूल्य आपके व्यक्तिगत मूल्यों से मेल खाते हैं? (Likert Scale)" },
+            { "id": 37, "type": "text", "text": "37. जब कोई आपके सबसे महत्वपूर्ण मूल्य का अपमान करता है, तो आपकी शारीरिक प्रतिक्रिया क्या होती? (Emotional Recall)" },
+            { "id": 38, "type": "likert", "text": "38. क्या आप अपने मूल्यों की सूची को पिछले पांच सालों में बदलते हुए देखते हैं? (Likert Scale)" },
+            { "id": 39, "type": "forced-choice", "text": "39. यदि आपको अपने सभी संबंधों और अपनी संपत्ति के बीच चुनना हो, तो आप क्या चुनेंगे? (व्यापार प्रश्न)", "options": ["सभी संबंध", "अपनी संपत्ति"] },
+            { "id": 40, "type": "ranking", "text": "40. आपके मूल्यों की सूची में \"खुद\" कहां खड़ा है? (Identity Ranking)", "options": ["शीर्ष पर (सबसे पहले)", "मध्य में (दूसरों के बाद)", "सबसे नीचे (अंत में)"] }
+        ]
+    },
+    {
+        "moduleNum": 5,
+        "moduleName": "विश्वास (Beliefs)",
+        "questions": [
+            { "id": 41, "type": "likert", "text": "41. क्या आप मानते हैं कि आमतौर पर अच्छे लोगों के साथ अच्छा होता है? (Likert Scale: उलटा स्कोर)" },
+            { "id": 42, "type": "text", "text": "42. जब कुछ गलत होता है, तो आपका पहला विचार क्या होता है? (Sentence Completion)" },
+            { "id": 43, "type": "likert", "text": "43. क्या आप मानते हैं कि लोग मूल रूप से बदल सकते हैं? (Likert Scale)" },
+            { "id": 44, "type": "likert", "text": "44. \"दुनिया एक खतरनाक जगह है\" – क्या आप इससे सहमत हैं? (Likert Scale)" },
+            { "id": 45, "type": "text", "text": "45. यदि आपकी सबसे बड़ी योजना विफल हो जाए, तो आपका मानसिक ढांचा क्या होगा? (Scenario Based)" },
+            { "id": 46, "type": "forced-choice", "text": "46. क्या आप अपने भविष्य के लिए अधिक जिम्मेदार महसूस करते हैं या भाग्य को? (Forced Choice)", "options": ["स्वयं को (आंतरिक नियंत्रण)", "भाग्य को (बाहरी नियंत्रण)"] },
+            { "id": 47, "type": "mcq", "text": "47. जब कोई अजनबी आपकी मदद करता है, तो आपका पहला विचार क्या होता है? (MCQ)", "options": ["वह निःस्वार्थ भाव से मदद कर रहा है", "उसका कोई छुपा हुआ स्वार्थ या उद्देश्य हो सकता है", "यह सिर्फ एक संयोग या किस्मत है", "मुझे सतर्क रहना चाहिए"] },
+            { "id": 48, "type": "likert", "text": "48. क्या आप मानते हैं कि आपकी वर्तमान स्थिति आपके पिछले निर्णयों का परिणाम है? (Likert Scale)" },
+            { "id": 49, "type": "likert", "text": "49. \"मेहनत का फल मीठा होता है\" – क्या आपने इस विश्वास को अपने जीवन में सच होते देखा है? (Likert Scale)" },
+            { "id": 50, "type": "likert", "text": "50. क्या आप मानते हैं कि आपके पास अपनी जिंदगी को बदलने की क्षमता है? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 6,
+        "moduleName": "भावनात्मक विनियमन (Emotional Regulation)",
+        "questions": [
+            { "id": 51, "type": "mcq", "text": "51. जब आप अचानक बहुत उदास महसूस करते हैं, तो आप क्या करते हैं? (MCQ)", "options": ["अकेले समय बिताता हूँ/सोचता हूँ", "किसी मित्र या परिवार से बात करता हूँ", "खुद को काम या मनोरंजन में व्यस्त करता हूँ", "इसे नजरअंदाज करके आगे बढ़ जाता हूँ"] },
+            { "id": 52, "type": "likert", "text": "52. क्या आप अपनी नकारात्मक भावनाओं को \"सुलझा\" सकते हैं या केवल उन्हें दबा सकते हैं? (Likert Scale)" },
+            { "id": 53, "type": "text", "text": "53. आपकी सबसे आम भावनात्मक बचाव प्रणाली (Coping Mechanism) क्या है? (Sentence Completion)" },
+            { "id": 54, "type": "likert", "text": "54. क्या आप अपनी भावनाओं को शारीरिक रूप से महसूस करते हैं (जैसे सीने में दर्द, गले में खराश, भारीपन)? (Likert Scale)" },
+            { "id": 55, "type": "mcq", "text": "55. जब आप गुस्से में होते हैं, तो आप कितने समय में शांत होते हैं? (Behavior Frequency)", "options": ["कुछ ही मिनटों में", "आधे से एक घंटे के भीतर", "कुछ घंटों में", "पूरा दिन या उससे अधिक समय लगता है"] },
+            { "id": 56, "type": "likert", "text": "56. क्या आप अपनी भावनाओं को \"सही\" या \"गलत\" मानते हैं? (Likert Scale: उलटा स्कोर)" },
+            { "id": 57, "type": "forced-choice", "text": "57. आप किसमें अधिक सुरक्षित महसूस करते हैं: अपनी भावनाओं को व्यक्त करने में या उन्हें छिपाने में? (Forced Choice)", "options": ["अपनी भावनाओं को खुलकर व्यक्त करने में", "उन्हें अपने तक ही सीमित रखने/छिपाने में"] },
+            { "id": 58, "type": "text", "text": "58. जब आप चिंतित होते हैं, तो आपका शरीर कहाँ और कैसा तनाव महसूस करता है? (शारीरिक जागरूकता)" },
+            { "id": 59, "type": "likert", "text": "59. क्या आप अपनी भावनाओं को नाम दे सकते हैं जब वे घटित हो रही हों? (Likert Scale)" },
+            { "id": 60, "type": "forced-choice", "text": "60. \"मैं अपनी भावनाओं को नियंत्रित करता हूँ\" बनाम \"मेरी भावनाएं मुझे नियंत्रित करती हैं\" – कौन सा आपके लिए अधिक सच है? (Forced Choice)", "options": ["मैं अपनी भावनाओं को नियंत्रित करता हूँ", "मेरी भावनाएं मुझे नियंत्रित करती हैं"] }
+        ]
+    },
+    {
+        "moduleNum": 7,
+        "moduleName": "भावनात्मक बुद्धिमत्ता (Emotional Intelligence)",
+        "questions": [
+            { "id": 61, "type": "text", "text": "61. जब आपका कोई करीबी व्यक्ति कहता है \"मैं ठीक हूँ\" लेकिन आप जानते हैं कि वह ठीक नहीं है, तो आप इसे कैसे भांप पाते हैं? (Scenario Based)" },
+            { "id": 62, "type": "likert", "text": "62. क्या आप अपनी मिलती-जुलती भावनाओं के सूक्ष्म अंतर को समझ सकते हैं (जैसे उदासी बनाम अकेलापन)? (Likert Scale)" },
+            { "id": 63, "type": "mcq", "text": "63. जब आप किसी को दुखी देखते हैं, तो आपकी पहली प्रतिक्रिया क्या होती है? (MCQ)", "options": ["सहानुभूति महसूस करना और तुरंत मदद का प्रयास करना", "यह सोचना कि इसके पीछे क्या व्यावहारिक कारण हो सकता है", "असहज महसूस करना और वहाँ से हटने की कोशिश करना", "उन्हें अकेला छोड़ देना ताकि वे खुद को संभाल सकें"] },
+            { "id": 64, "type": "likert", "text": "64. क्या आप अपनी भावनाओं के वास्तविक \"स्रोत\" या ट्रिगर को आसानी से पहचान सकते हैं? (Likert Scale)" },
+            { "id": 65, "type": "ranking", "text": "65. आप किस स्थिति में अपनी भावनाओं को सबसे अधिक गहराई से समझ पाते हैं? (Identity Ranking)", "options": ["अकेले में एकांत के समय", "किसी करीबी मित्र के साथ बातचीत के दौरान", "जब मैं कोई रचनात्मक कार्य या डायरी लिख रहा हूँ"] },
+            { "id": 66, "type": "likert", "text": "66. क्या आप अक्सर अपने मित्र या करीबी की भावनाओं को उनसे भी बेहतर या पहले समझ जाते हैं? (Likert Scale)" },
+            { "id": 67, "type": "likert", "text": "67. जब आप गलत होते हैं, तो क्या आप यह पहचान पाते हैं कि आपकी रक्षात्मक (Defensive) प्रतिक्रिया क्यों हो रही है? (Likert Scale)" },
+            { "id": 68, "type": "likert", "text": "68. \"भावनाएं केवल बाधा नहीं, बल्कि महत्वपूर्ण सूचनाएं हैं\" – क्या आप इस दृष्टिकोण को गहराई से समझते हैं? (Likert Scale)" },
+            { "id": 69, "type": "likert", "text": "69. क्या आप जब चाहें और जैसी जरूरत हो, अपनी वर्तमान भावनाओं को सचेत रूप से बदल सकते हैं? (Likert Scale)" },
+            { "id": 70, "type": "text", "text": "70. आपके अनुसार आपकी सबसे बड़ी भावनात्मक शक्ति (Emotional Strength) क्या है? (Sentence Completion)" }
+        ]
+    },
+    {
+        "moduleNum": 8,
+        "moduleName": "आत्म-जागरूकता (Self Awareness)",
+        "questions": [
+            { "id": 71, "type": "likert", "text": "71. क्या आप तुरंत भांप जाते हैं कि आप कब \"ओवरथिंक\" (अत्यधिक विचार) कर रहे हैं? (Likert Scale)" },
+            { "id": 72, "type": "likert", "text": "72. आपके विचारों और आपके वास्तविक 'स्व' के बीच कितनी दूरी महसूस होती है? (Likert Scale)" },
+            { "id": 73, "type": "likert", "text": "73. क्या आप अपने व्यवहार के पुराने ढर्रे (Patterns) को तब देख पाते हैं जब वे घटित हो रहे हों? (Likert Scale)" },
+            { "id": 74, "type": "text", "text": "74. आपका सबसे बड़ा आंतरिक ट्रिगर (वह बात जो आपको मानसिक रूप से विचलित करती है) क्या है? (Sentence Completion)" },
+            { "id": 75, "type": "likert", "text": "75. क्या आप सचेत रूप से जानते हैं कि आप कब स्वयं को दिलासा देने के लिए \"स्वयं को धोखा\" दे रहे हैं? (Likert Scale)" },
+            { "id": 76, "type": "mcq", "text": "76. आपके विचारों की सामान्य गति कैसी होती है? (MCQ)", "options": ["अत्यंत तीव्र और अशांत (एक साथ कई विचार)", "मध्यम और नियंत्रित (एक के बाद दूसरा विचार)", "धीमी और शांत", "समय और स्थिति के अनुसार लगातार बदलती रहती है"] },
+            { "id": 77, "type": "likert", "text": "77. क्या आप अपनी त्वरित प्रतिक्रियाओं (Reactions) को देखने के बाद सचेत रूप से उन्हें बदल सकते हैं? (Likert Scale)" },
+            { "id": 78, "type": "mcq", "text": "78. आपके भीतर गूँजने वाली आंतरिक आवाज (Inner Voice) का लहजा कैसा होता है? (MCQ)", "options": ["एक सख्त आलोचक (हमेशा कमियाँ निकालने वाली)", "एक दयालु मित्र (सांत्वना और सहारा देने वाली)", "एक तटस्थ प्रेक्षक (बिना किसी निर्णय के केवल देखने वाली)", "एक चिंतित मार्गदर्शक (सुरक्षा को लेकर डरी हुई)"] },
+            { "id": 79, "type": "likert", "text": "79. क्या आप अपनी कमजोरियों को बिना किसी आत्म-बचाव या बहानों के सहजता से स्वीकार कर सकते हैं? (Likert Scale)" },
+            { "id": 80, "type": "likert", "text": "80. \"मैं भली-भांति जानता हूँ कि मैं क्या नहीं जानता\" – क्या यह विचार आप पर पूरी तरह लागू होता है? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 9,
+        "moduleName": "संज्ञानात्मक पूर्वाग्रह (Cognitive Biases)",
+        "questions": [
+            { "id": 81, "type": "mcq", "text": "81. जब आप अपनी मान्यताओं के विपरीत कोई नया विचार सुनते हैं, तो आप पहले क्या करते हैं? (MCQ)", "options": ["तथ्यों की खोज और निष्पक्ष विश्लेषण करते हैं", "तत्काल उस विचार की कमियां खोजते हैं और आलोचना करते हैं", "उसे पूरी तरह नजरअंदाज कर देते हैं", "बिना सोचे-समझे उसे खारिज कर देते हैं"] },
+            { "id": 82, "type": "likert", "text": "82. क्या आप अपनी पिछली गलतियों को पीछे मुड़कर देखते हुए \"अपरिहार्य\" (कि ऐसा होना ही था) मानते हैं? (Likert Scale)" },
+            { "id": 83, "type": "forced-choice", "text": "83. जब कुछ बहुत अच्छा घटित होता है, तो आप इसका श्रेय मुख्य रूप से किसे देते हैं? (Forced Choice)", "options": ["अपनी कड़ी मेहनत और योग्य निर्णय को", "अपनी अच्छी किस्मत या अनुकूल परिस्थितियों को"] },
+            { "id": 84, "type": "likert", "text": "84. क्या परिणाम सामने आने के बाद आप अक्सर सहज रूप से \"मुझे पहले से ही पता था\" कहते हैं? (Likert Scale)" },
+            { "id": 85, "type": "mcq", "text": "85. आप किस तरह के समाचार या घटना को दिमाग में लंबे समय तक याद रखते हैं? (MCQ)", "options": ["सकारात्मक और उत्साहवर्धक बातें (Good News)", "नकारात्मक, डराने वाली या सचेत करने वाली बातें (Bad News)", "दोनों को समान रूप से याद रखता हूँ", "यह इस बात पर निर्भर करता है कि उसका मुझसे कितना संबंध है"] },
+            { "id": 86, "type": "likert", "text": "86. क्या आप अपनी सफलताओं को हमेशा आंतरिक कारणों (मेरी योग्यता) और विफलताओं को बाहरी कारणों (परिस्थितियाँ) से जोड़कर देखते हैं? (Likert Scale)" },
+            { "id": 87, "type": "likert", "text": "87. जब आप किसी व्यक्ति की एक बात से पूरी तरह सहमत होते हैं, तो क्या आप उसकी बाकी बातों को भी बिना जांचे सही मान लेते हैं? (Likert Scale)" },
+            { "id": 88, "type": "likert", "text": "88. क्या आप अपने भविष्य को अपने वर्तमान की तुलना में काफी अधिक सकारात्मक और उज्ज्वल देखते हैं? (Likert Scale)" },
+            { "id": 89, "type": "mcq", "text": "89. आप किसे अधिक मानसिक महत्व देते हैं: एक नकारात्मक प्रतिक्रिया या दस सकारात्मक प्रतिक्रियाएं? (व्यापार प्रश्न)", "options": ["एक नकारात्मक समीक्षा को (यह मुझे अधिक प्रभावित करती है)", "दस अच्छी समीक्षाओं को (मैं समग्रता पर ध्यान देता हूँ)", "दोनों को पूरी तरह से संतुलित रूप में देखता हूँ"] },
+            { "id": 90, "type": "likert", "text": "90. क्या आप मन में उठने वाले अपने स्वयं के विचारों को अंतिम \"तथ्य\" मान लेते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 10,
+        "moduleName": "सोच की शैली (Thinking Style)",
+        "questions": [
+            { "id": 91, "type": "mcq", "text": "91. जब आप कोई नई समस्या सुनते हैं, तो आपका दिमाग सबसे पहले क्या करता है? (MCQ)", "options": ["समस्या को छोटे-छोटे तार्किक हिस्सों में तोड़ता है", "सहज रूप से बिना सोचे सीधे समाधान की कल्पना करता है", "उस जैसी पिछली किसी घटना या अनुभव से तुलना करता है", "चिंताग्रस्त होकर उसके बुरे परिणामों की ओर भागता है"] },
+            { "id": 92, "type": "forced-choice", "text": "92. सोचते समय क्या आप बारीकियों और विवरणों (Details) में खो जाते हैं या सीधे बड़ी तस्वीर (Big Picture) को देखते हैं? (Forced Choice)", "options": ["मैं गहराई और विवरणों में चला जाता हूँ (Detail-oriented)", "मैं सीधे मुख्य लक्ष्य और बड़ी तस्वीर देखता हूँ (Big-picture oriented)"] },
+            { "id": 93, "type": "forced-choice", "text": "93. जब आप कोई महत्वपूर्ण निर्णय लेते हैं, तो आप किस पर अधिक भरोसा करते हैं? (Forced Choice)", "options": ["तथ्यों, आंकड़ों और ठोस तर्क पर", "अपने अंतर्ज्ञान, भीतरी आवाज या 'गट फीलिंग' पर"] },
+            { "id": 94, "type": "mcq", "text": "94. क्या आप अपने विचारों को एक शाखा से दूसरी शाखा में फैलते हुए \"वृक्ष\" की तरह देखते हैं या आपस में उलझे हुए \"जाल\" की तरह? (MCQ)", "options": ["एक व्यवस्थित 'वृक्ष' (Tree) की तरह जो तार्किक दिशाओं में बढ़ता है", "एक उलझे हुए 'जाल' (Web) की तरह जहाँ हर विचार दूसरे से जुड़ा है", "एक सीधी बहती हुई 'नदी' या रेखा की तरह", "बिल्कुल यादृच्छिक (Random) बादलों के टुकड़ों की तरह"] },
+            { "id": 95, "type": "mcq", "text": "95. आप सूचनाओं को किस रूप में सबसे आसानी से और गहराई से समझ पाते हैं? (MCQ)", "options": ["दृश्य या चित्रों (Visuals/Diagrams) के माध्यम से", "लिखित शब्दों, लेखों या किताबों (Text) के माध्यम से", "स्वयं करके या व्यावहारिक अनुभव (Hands-on Experience) से", "सुनकर या व्याख्यान (Audio) के माध्यम से"] },
+            { "id": 96, "type": "likert", "text": "96. क्या आप किसी भी नियम या घटना के पीछे हमेशा \"क्यों\" (कारण) सवाल पूछते हैं? (Likert Scale)" },
+            { "id": 97, "type": "forced-choice", "text": "97. जब आप कुछ नया सीख रहे होते हैं, तो आप पहले किसे प्राथमिकता देते हैं? (Forced Choice)", "options": ["पहले उसके मूल सिद्धांत (Theory) को समझना", "पहले व्यावहारिक उदाहरणों (Examples) को देखना"] },
+            { "id": 98, "type": "mcq", "text": "98. आपकी मानसिक सोच की सामान्य गति कैसी होती है? (MCQ)", "options": ["बहुत तेज (विचार बिजली की तरह कौंधते हैं)", "धीमी, शांत और बेहद मापी-तौली हुई", "मध्यम और बेहद संतुलित", "स्थिति के अनुसार अत्यधिक उतार-चढ़ाव वाली"] },
+            { "id": 99, "type": "mcq", "text": "99. क्या आप अपने विचारों को मन में एक स्पष्ट \"आवाज\" (Internal Monologue) के रूप में सुनते हैं या \"छवियों\" (Images/Movies) के रूप में देखते हैं? (MCQ)", "options": ["स्पष्ट शब्दों और आंतरिक आवाज के रूप में", "चित्रों, दृश्यों या मानसिक छवियों के रूप में", "दोनों का एक मिला-जुला प्रवाह होता है", "भावनाओं और अमूर्त अवधारणाओं के रूप में, जिसमें कोई शब्द या चित्र नहीं होते"] },
+            { "id": 100, "type": "forced-choice", "text": "100. आपके लिए कौन सा वाक्य अधिक सटीक है? (Forced Choice)", "options": ["\"मैं पहले महसूस करता हूँ, फिर सोचता हूँ\" (Feeling first)", "\"मैं पहले सोचता हूँ, फिर महसूस करता हूँ\" (Thinking first)"] }
+        ]
+    },
+    {
+        "moduleNum": 11,
+        "moduleName": "निर्णय-निर्माण (Decision Making)",
+        "questions": [
+            { "id": 101, "type": "mcq", "text": "101. जब आपको दो समान विकल्पों के बीच चुनना हो, तो आप आमतौर पर क्या करते हैं? (MCQ)", "options": ["सिक्का उछालकर या भाग्य पर छोड़ देते हैं", "दोनों के फायदे और नुकसान की सूची बनाकर तुलना करते हैं", "अपने अंतर्ज्ञान या भीतरी आवाज (Gut Feeling) पर भरोसा करते हैं", "निर्णय को तब तक टालते हैं जब तक कि कोई बाहरी परिस्थिति रास्ता न चुन ले"] },
+            { "id": 102, "type": "likert", "text": "102. क्या आप अपने निर्णयों को केवल \"सही\" या \"गलत\" (ब्लैक एंड व्हाइट) के रूप में देखते हैं? (Likert Scale)" },
+            { "id": 103, "type": "text", "text": "103. आप जीवन के किस निर्णय पर सबसे अधिक पछताए हैं और इसके पीछे क्या कारण था? (Emotional Recall)" },
+            { "id": 104, "type": "mcq", "text": "104. जब आप कोई बड़ा निर्णय लेते हैं, तो आप सबसे पहले किससे बात या सलाह करते हैं? (MCQ)", "options": ["अपने माता-पिता या परिवार के सदस्यों से", "अपने करीबी दोस्तों या शुभचिंतकों से", "क्षेत्र के किसी विशेषज्ञ या मेंटर से", "किसी से नहीं, मैं खुद अकेले ही निर्णय लेना पसंद करता हूँ"] },
+            { "id": 105, "type": "likert", "text": "105. क्या आप बिना किसी झिझक या शर्मिंदगी के अपने लिए गए निर्णयों को बदल (उलट) सकते हैं? (Likert Scale)" },
+            { "id": 106, "type": "likert", "text": "106. \"मैं जानता हूँ कि मुझे क्या करना चाहिए, लेकिन फिर भी मैं उसे समय पर नहीं कर पाता\" – क्या यह आप पर लागू होता है? (Likert Scale)" },
+            { "id": 107, "type": "forced-choice", "text": "107. आप किस आधार पर निर्णय लेते हैं: दीर्घकालिक भविष्य के लाभ या वर्तमान की भावनाएं और तात्कालिक आराम? (Forced Choice)", "options": ["दीर्घकालिक भविष्य के लाभ (Future Benefit)", "वर्तमान की भावनाएं और तात्कालिक आराम (Present Emotion)"] },
+            { "id": 108, "type": "mcq", "text": "108. क्या आप अपने महत्वपूर्ण निर्णयों और उनके संभावित परिणामों को डायरी या कागज पर लिखते हैं? (Behavior Frequency)", "options": ["हमेशा (हर छोटे-बड़े निर्णय को लिखता हूँ)", "अक्सर (केवल बहुत बड़े निर्णयों के लिए)", "कभी-कभार (जब बहुत अधिक भ्रम हो)", "कभी नहीं (सब कुछ दिमाग में ही रखता हूँ)"] },
+            { "id": 109, "type": "text", "text": "109. जब आप किसी उलझन के कारण कोई निर्णय नहीं ले पाते, तो आपका अगला कदम क्या होता है? (Sentence Completion)" },
+            { "id": 110, "type": "likert", "text": "110. क्या आप अपने द्वारा लिए गए निर्णयों की अनदेखी 'लागत' (यानी जो विकल्प आपने छोड़ दिया, उसका नुकसान) को आसानी से स्वीकार कर पाते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 12,
+        "moduleName": "प्रेरणा (Motivation)",
+        "questions": [
+            { "id": 111, "type": "text", "text": "111. जब आप सुबह उठते हैं, तो आप मुख्य रूप से किस उद्देश्य या लक्ष्य के लिए काम करते हैं? (Sentence Completion)" },
+            { "id": 112, "type": "likert", "text": "112. यदि कोई आपके काम की सराहना या प्रशंसा नहीं करता, तब भी क्या आप उसी ऊर्जा के साथ काम करते रहते हैं? (Likert Scale)" },
+            { "id": 113, "type": "likert", "text": "113. क्या आपको लगता है कि आपके वर्तमान जीवन के लक्ष्य आपके स्वयं के चुने हुए हैं, न कि दूसरों द्वारा थोपे गए? (Likert Scale)" },
+            { "id": 114, "type": "text", "text": "114. दिन भर के कामों के बीच आपको किस चीज से सबसे अधिक मानसिक ऊर्जा मिलती है? (Sentence Completion)" },
+            { "id": 115, "type": "likert", "text": "115. क्या आप अपने पसंदीदा काम को करते समय अक्सर \"प्रवाह\" (Flow State - समय का पता न चलना) महसूस करते हैं? (Likert Scale)" },
+            { "id": 116, "type": "text", "text": "116. जब आप शारीरिक या मानसिक रूप से पूरी तरह थक चुके होते हैं, तो वह कौन सा विचार है जो आपको आगे बढ़ाता है? (Emotional Recall)" },
+            { "id": 117, "type": "likert", "text": "117. क्या आप अपने दीर्घकालिक लक्ष्यों को पूरी तरह से \"अपना\" (दिल से जुड़ा हुआ) मानते हैं? (Likert Scale)" },
+            { "id": 118, "type": "forced-choice", "text": "118. आप किस चीज से अधिक प्रेरित होकर काम करते हैं: सफलता की उज्ज्वल संभावना या विफल होने का गहरा डर? (Forced Choice)", "options": ["सफलता और प्रगति की संभावना (Hope of Success)", "विफलता और पीछे छूट जाने का डर (Fear of Failure)"] },
+            { "id": 119, "type": "likert", "text": "119. क्या आप अपने दैनिक कार्यों या पढ़ाई का आंतरिक मूल्य (सीखने का आनंद) देख पाते हैं, न कि केवल बाहरी परिणाम? (Likert Scale)" },
+            { "id": 120, "type": "text", "text": "120. \"मैं जीवन में इतनी मेहनत इसलिए करता हूँ क्योंकि...\" (इस वाक्य को अपने शब्दों में पूरा करें) (Sentence Completion)" }
+        ]
+    },
+    {
+        "moduleNum": 13,
+        "moduleName": "अनुशासन (Discipline)",
+        "questions": [
+            { "id": 121, "type": "likert", "text": "121. क्या आप अपने लिए स्वयं द्वारा बनाए गए नियमों या समय-सारणी को आसानी से तोड़ देते हैं? (Likert Scale: उलटा स्कोर)" },
+            { "id": 122, "type": "mcq", "text": "122. जब आप कुछ महत्वपूर्ण करने वाले होते हैं लेकिन आपका \"मन नहीं करता\", तो आप आमतौर पर क्या करते हैं? (MCQ)", "options": ["मन को मारकर जबरदस्ती काम शुरू कर देते हैं", "खुद को थोड़ी देर का ब्रेक देते हैं और फिर प्रयास करते हैं", "काम को अगले दिन या बाद के लिए टाल देते हैं", "किसी आसान या कम महत्वपूर्ण काम में लग जाते हैं"] },
+            { "id": 123, "type": "likert", "text": "123. क्या आप अपने भविष्य के स्वरूप (Future Self) को अपने वर्तमान स्वरूप से बिल्कुल अलग एक व्यक्ति मानते हैं? (Likert Scale)" },
+            { "id": 124, "type": "mcq", "text": "124. आपकी सुबह की दिनचर्या (Morning Routine) कितनी स्थिर और नियमित है? (Behavior Frequency)", "options": ["बेहद स्थिर (रोजाना बिल्कुल एक जैसा समय और कार्य)", "काफी हद तक स्थिर (सप्ताह में 4-5 दिन नियम का पालन)", "अस्थिर (उठने का समय और गतिविधियां रोज बदलती हैं)", "मेरी कोई तय सुबह की दिनचर्या नहीं है"] },
+            { "id": 125, "type": "likert", "text": "125. क्या आप काम या पढ़ाई के दौरान अपने फोन को बिना छुए या बिना नोटिफिकेशन देखे लगातार एक घंटे तक रख सकते हैं? (Likert Scale)" },
+            { "id": 126, "type": "number", "text": "126. जब आप जोश में कोई नया लक्ष्य (जैसे नई आदत या टाइमटेबल) निर्धारित करते हैं, तो आप औसतन कितने दिनों तक उस पर पूरी तरह कायम रहते हैं? (संख्या में दिन दर्ज करें)" },
+            { "id": 127, "type": "likert", "text": "127. क्या आप अपने क्षणिक \"मन के मूड\" की बजाय पहले से तय अपनी \"योजना\" का कड़ाई से पालन करते हैं? (Likert Scale)" },
+            { "id": 128, "type": "text", "text": "128. आप खुद को किस विशेष स्थिति या माहौल में सबसे अधिक अनुशासित महसूस करते हैं? (Sentence Completion)" },
+            { "id": 129, "type": "likert", "text": "129. क्या आप अपने खाली समय या आराम/मनोरंजन के घंटों को भी पहले से ही नियोजित (Schedule) करते हैं? (Likert Scale)" },
+            { "id": 130, "type": "likert", "text": "130. \"सच्चा अनुशासन ही वास्तव में हमें बंधनों से मुक्त करता है (अनुशासन = स्वतंत्रता)\" – क्या आप इस विचार को मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 14,
+        "moduleName": "आदतें (Habits)",
+        "questions": [
+            { "id": 131, "type": "text", "text": "131. आपके दैनिक जीवन की वह सबसे मजबूत या पक्की आदत कौन सी है जो आप बिना सोचे-समझे रोज करते हैं? (Sentence Completion)" },
+            { "id": 132, "type": "likert", "text": "132. क्या आप स्पष्ट रूप से जानते हैं कि आपकी बुरी या अवांछित आदतों को शुरू करने वाला \"ट्रिगर\" (जैसे थकान, अकेलापन, बोरियत) क्या है? (Likert Scale)" },
+            { "id": 133, "type": "mcq", "text": "133. जब आप अत्यधिक मानसिक तनाव में होते हैं, तो आपकी कौन सी आदत सबसे पहले सक्रिय हो जाती है? (MCQ)", "options": ["फोन का अत्यधिक उपयोग (सोशल मीडिया/गेम्स)", "चाय/कॉफी या कुछ खाने की तीव्र इच्छा (Stress Eating)", "अकेले बैठना या पूरी तरह से निष्क्रिय हो जाना", "गुस्सा करना या चिड़चिड़ा व्यवहार करना"] },
+            { "id": 134, "type": "likert", "text": "134. क्या आप अपनी आदतों को तब सजगता से \"देख\" पाते हैं जब वे आपके व्यवहार में घटित हो रही हों? (Likert Scale)" },
+            { "id": 135, "type": "mcq", "text": "135. सुबह सोकर उठने के बाद पहले 15 मिनट में आपकी सबसे पहली आदत क्या होती है? (Behavior Frequency)", "options": ["बिस्तर पर ही तुरंत फोन चेक करना", "पानी पीना या फ्रेश होने जाना", "ध्यान (Meditation), कसरत या स्ट्रेचिंग करना", "चाय/कॉफी पीना या सीधे अखबार पढ़ना"] },
+            { "id": 136, "type": "likert", "text": "136. क्या आप अपनी आदतों को बदलने के लिए अपनी इच्छाशक्ति के बजाय अपने आसपास के \"वातावरण\" को बदलने का प्रयास करते हैं? (Likert Scale)" },
+            { "id": 137, "type": "text", "text": "137. आपकी वह कौन सी सबसे बुरी आदत है जिसे आप छोड़ना चाहते हैं, और आप इसे आमतौर पर कब और क्यों करते हैं? (Sentence Completion)" },
+            { "id": 138, "type": "likert", "text": "138. क्या आप मानते हैं कि बड़ी आदतों को केवल बेहद \"छोटे और सूक्ष्म\" बदलावों (Micro-steps) के जरिए ही स्थायी रूप से बदला जा सकता है? (Likert Scale)" },
+            { "id": 139, "type": "text", "text": "139. जब आप अपनी किसी पुरानी और मजबूत आदत को सचेत रूप से तोड़ते हैं, तो उस समय आपको मन में कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 140, "type": "likert", "text": "140. क्या आप अपनी आदतों को किसी एक घटना के बजाय एक आपस में जुड़े हुए \"सिस्टम या प्रणाली\" के रूप में देखते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 15,
+        "moduleName": "ध्यान (Attention)",
+        "questions": [
+            { "id": 141, "type": "likert", "text": "141. क्या आप बिना विचलित हुए एक समय में केवल एक ही काम पर अपना पूरा ध्यान केंद्रित कर सकते हैं? (Likert Scale)" },
+            { "id": 142, "type": "mcq", "text": "142. जब आप कुछ गंभीर पढ़ रहे या सीख रहे होते हैं, तो सामान्यतः आपका मन कितनी बार भटकता है? (Behavior Frequency)", "options": ["शायद ही कभी (मैं पूरी तरह डूब जाता हूँ)", "हर 15-20 मिनट में एक बार", "बहुत बार (हर कुछ मिनटों में मन भटक जाता है)", "लगातार (ध्यान केंद्रित रखना बेहद कठिन होता है)"] },
+            { "id": 143, "type": "likert", "text": "143. क्या आप काम या पढ़ाई शुरू करने से पहले अपने फोन के सभी नोटिफिकेशन्स को बंद या म्यूट रखने में सक्षम हैं? (Likert Scale)" },
+            { "id": 144, "type": "text", "text": "144. आप किस काम या विषय में बिना किसी बाहरी दबाव के सबसे अधिक समय तक गहराई से \"लगे\" रह सकते हैं? (Sentence Completion)" },
+            { "id": 145, "type": "likert", "text": "145. क्या आप अपने भटकते हुए ध्यान को जानबूझकर और तुरंत किसी एक कठिन दिशा में वापस मोड़ने की क्षमता रखते हैं? (Likert Scale)" },
+            { "id": 146, "type": "number", "text": "146. जब आप कोई जरूरी काम कर रहे होते हैं, तो आप एक घंटे के भीतर औसतन कितनी बार अपने फोन की स्क्रीन को उठाकर देखते हैं? (संख्या दर्ज करें)" },
+            { "id": 147, "type": "likert", "text": "147. जब आप सोशल मीडिया पर बिना उद्देश्य के स्क्रॉल कर रहे होते हैं, तो क्या आप जब चाहें इसे तुरंत रोक सकते हैं? (Likert Scale)" },
+            { "id": 148, "type": "mcq", "text": "148. आपको क्या लगता है कि आपके ध्यान का मूल स्वरूप कैसा है? (MCQ)", "options": ["चौकस और संकीर्ण (Alert & Focused - एक बिंदु पर टिकने वाला)", "फैला हुआ और व्यापक (Diffuse & Broad - एक साथ कई चीजों को भांपने वाला)", "अस्थिर और चंचल (Flitting - लगातार एक चीज से दूसरी चीज पर कूदने वाला)", "परिस्थिति के अनुसार दोनों में आसानी से ढलने वाला"] },
+            { "id": 149, "type": "likert", "text": "149. क्या आप किसी काम को करते समय अपने ध्यान की वास्तविक \"गुणवत्ता\" (कि आपका ध्यान गहरा है या सतही) को सचेत रूप से महसूस कर पाते हैं? (Likert Scale)" },
+            { "id": 150, "type": "text", "text": "150. जब काम के दौरान अचानक आपका ध्यान भटकता है, तो आप उसे वापस लाने के लिए कौन सा तरीका अपनाते हैं? (Sentence Completion)" }
+        ]
+    },
+    {
+        "moduleNum": 16,
+        "moduleName": "एकाग्रता (Focus)",
+        "questions": [
+            { "id": 151, "type": "likert", "text": "151. क्या आप बिना किसी भी रुकावट के लगातार एक घंटे तक पूर्ण एकाग्रता के साथ गहन काम (Deep Work) कर सकते हैं? (Likert Scale)" },
+            { "id": 152, "type": "mcq", "text": "152. जब आप पूर्ण एकाग्रता या \"फ्लो स्टेट\" में होते हैं, तो आपको समय का अनुभव कैसा होता है? (MCQ)", "options": ["समय बहुत तेजी से बीत जाता है (पता ही नहीं चलता)", "समय जैसे पूरी तरह थम जाता है", "मेरा ध्यान समय के एहसास से पूरी तरह हट जाता है", "मैं समय के प्रति सामान्य से अधिक जागरूक रहता हूँ"] },
+            { "id": 153, "type": "likert", "text": "153. क्या आप सतही तौर पर कई काम करने की बजाय किसी एक ही काम को उसकी पूरी \"गहराई\" में जाकर करना पसंद करते हैं? (Likert Scale)" },
+            { "id": 154, "type": "text", "text": "154. आपकी पढ़ाई या काम के दौरान एकाग्रता के मार्ग में आने वाली सबसे बड़ी व्यावहारिक बाधा क्या है? (Sentence Completion)" },
+            { "id": 155, "type": "likert", "text": "155. क्या आपने एकाग्रता में आसानी से प्रवेश करने के लिए अपने कुछ खास नियम या प्रवेश बिंदु (Entry Routines) बनाए हुए हैं? (Likert Scale)" },
+            { "id": 156, "type": "likert", "text": "156. जब आप किसी जटिल काम में पूरी तरह एकाग्र होते हैं, तो क्या आप आसपास के सामान्य शोर या गतिविधियों को बिल्कुल भूल जाते हैं? (Likert Scale)" },
+            { "id": 157, "type": "likert", "text": "157. क्या आप अपने दिन के कठिन कार्यों को समय के छोटे-छोटे विशेष ब्लॉकों (जैसे पोमोडोरो तकनीक) में विभाजित करके करते हैं? (Likert Scale)" },
+            { "id": 158, "type": "mcq", "text": "158. पूरे दिन में आपकी मानसिक एकाग्रता का सबसे बेहतरीन और \"स्वर्णिम समय\" (Golden Time) कौन सा होता है? (Behavior Frequency)", "options": ["सुबह जल्दी (भोर से लेकर सुबह 8 बजे तक)", "दोपहर के समय (जब बाकी सब शांत हो)", "शाम या देर रात के शांत माहौल में", "मेरा कोई तय समय नहीं है, यह ऊर्जा के स्तर पर निर्भर करता है"] },
+            { "id": 159, "type": "likert", "text": "159. क्या आप एक साथ कई काम करने (मल्टीटास्किंग) की अपनी आदत को सचेत रूप से रोककर सिंगल-टास्किंग पर टिके रह सकते हैं? (Likert Scale)" },
+            { "id": 160, "type": "likert", "text": "160. \"एकाग्रता का अर्थ केवल किसी चीज को हाँ कहना नहीं, बल्कि अन्य सभी विकर्षणों को ना कहना है\" – क्या आप इससे सहमत हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 17,
+        "moduleName": "स्मृति (Memory)",
+        "questions": [
+            { "id": 161, "type": "likert", "text": "161. क्या आप अपनी याद रखने की क्षमता (स्मृति) पर पूरा भरोसा करते हैं? (Likert Scale)" },
+            { "id": 162, "type": "forced-choice", "text": "162. आप सामान्यतः किसे अधिक स्पष्टता से याद रख पाते हैं: जो चीजें आपने अपनी आँखों से देखी हैं या जो आपने कानों से सुनी हैं? (Forced Choice)", "options": ["जो चीजें मैंने देखी हैं (दृश्य स्मृति - Visual Memory)", "जो चीजें मैंने सुनी या पढ़ी हैं (श्रवण/पठन स्मृति - Verbal Memory)"] },
+            { "id": 163, "type": "likert", "text": "163. क्या आप अपनी याददाश्त को बेहतर बनाने के लिए किसी विशेष तकनीक या सचेत अभ्यास (जैसे निमोनिक्स, माइंड मैप्स) का उपयोग करते हैं? (Likert Scale)" },
+            { "id": 164, "type": "text", "text": "164. जब आप परीक्षा या किसी महत्वपूर्ण अवसर पर पढ़ी हुई कोई बात अचानक भूल जाते हैं, तो आप मानसिक रूप से क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 165, "type": "mcq", "text": "165. नई जानकारियों को लंबे समय तक याद रखने के लिए आपके लिए सबसे प्रभावी विधि कौन सी सिद्ध होती है? (MCQ)", "options": ["उसे बार-बार लिखकर अभ्यास करना", "उसे किसी दूसरे व्यक्ति को बोलकर समझाना", "मन में उसकी एक स्पष्ट तस्वीर या कहानी बनाना", "नियमित अंतरालों पर उसका बार-बार रिवीज़न (Active Recall) करना"] },
+            { "id": 166, "type": "likert", "text": "166. क्या आप अपने वर्तमान जीवन के निर्णयों को लेते समय अक्सर अपने बचपन की पुरानी यादों या सीखों को उससे जोड़कर देखते हैं? (Likert Scale)" },
+            { "id": 167, "type": "mcq", "text": "167. आपकी स्मृति का कौन सा हिस्सा सबसे अधिक सक्रिय और तेज काम करता है? (MCQ)", "options": ["तथ्य, तारीखें और सामान्य ज्ञान (Semantic Memory)", "रास्ते, नक्शे और चेहरों की पहचान (Spatial/Visual Memory)", "जीवन की पुरानी घटनाएं और कहानियां (Episodic Memory)", "नियम, सूत्र और तार्किक प्रक्रियाएं (Procedural Memory)"] },
+            { "id": 168, "type": "likert", "text": "168. क्या आप अपनी स्मृति को समय के साथ बदलने वाली धारणाओं के बजाय पूरी तरह से सटीक और भरोसेमंद रिकॉर्ड मानते हैं? (Likert Scale)" },
+            { "id": 169, "type": "text", "text": "169. जब आप किसी भूली हुई बात (जैसे किसी का नाम या कोई तथ्य) को याद करने की कोशिश करते हैं, तो आपका दिमाग उसे कैसे ढूँढता है? (Sentence Completion)" },
+            { "id": 170, "type": "likert", "text": "170. क्या आप सामान्यतः अपनी याद रखने की क्षमता को दूसरों की तुलना में कमजोर मानते हैं? (Likert Scale: उलटा स्कोर)" }
+        ]
+    },
+    {
+        "moduleNum": 18,
+        "moduleName": "सीखने की शैली (Learning Style)",
+        "questions": [
+            { "id": 171, "type": "mcq", "text": "171. जब आप कोई पूरी तरह से नया या जटिल विषय सीखना शुरू करते हैं, तो आप सबसे पहले क्या करना पसंद करते हैं? (MCQ)", "options": ["उस विषय की कोई वीडियो या डायग्राम देखना", "उसके बारे में कोई किताब या विस्तृत लेख पढ़ना", "उस विषय से जुड़े किसी विशेषज्ञ का व्याख्यान या पॉडकास्ट सुनना", "सीधे उससे जुड़े किसी व्यावहारिक प्रयोग या प्रश्नों को हल करने का प्रयास करना"] },
+            { "id": 172, "type": "likert", "text": "172. क्या आप नए और अमूर्त (Abstract) सिद्धांतों को बिना किसी व्यावहारिक उदाहरण के भी जल्दी समझ जाते हैं? (Likert Scale)" },
+            { "id": 173, "type": "forced-choice", "text": "173. सीखते समय आप किसे अधिक प्राथमिकता देते हैं: विषय के पीछे के सिद्धांतों और नियमों को या उसके व्यावहारिक उदाहरणों को? (Forced Choice)", "options": ["मूल सिद्धांतों और नियमों को (Theory First)", "व्यावहारिक उदाहरणों और केस स्टडीज को (Example First)"] },
+            { "id": 174, "type": "likert", "text": "174. क्या आप नई सीखी हुई बातों को अपने पुराने संचित ज्ञान या अनुभवों से तुरंत जोड़कर देखने का प्रयास करते हैं? (Likert Scale)" },
+            { "id": 175, "type": "text", "text": "175. जब आप किसी महत्वपूर्ण विषय को पढ़ते हैं और कुछ समय बाद उसके मुख्य बिंदु भूल जाते हैं, तो आप उसे सुधारने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 176, "type": "likert", "text": "176. क्या आप एक ही समय में (या एक ही दिन में) बिना भ्रमित हुए कई अलग-अलग विषयों को समानांतर रूप से सीख सकते हैं? (Likert Scale)" },
+            { "id": 177, "type": "mcq", "text": "177. पूरे दिन में वह कौन सा समय होता है जब आपका दिमाग किसी भी नई जानकारी को सबसे तेजी से ग्रहण (सीख) करता है? (Behavior Frequency)", "options": ["सुबह जल्दी सोकर उठने के बाद", "दोपहर या दोपहर बाद के शांत घंटों में", "देर रात के समय जब कोई व्यवधान न हो", "मेरा सीखने का स्तर पूरे दिन एक जैसा ही रहता है"] },
+            { "id": 178, "type": "likert", "text": "178. क्या आप अपने सीखने या नई कौशलों को अपनाने की सामान्य गति को औसत से काफी तेज़ मानते हैं? (Likert Scale)" },
+            { "id": 179, "type": "text", "text": "179. जब आप अपनी पूरी कोशिश के बाद भी किसी जटिल अवधारणा को समझ नहीं पाते, तो आपके मन में तात्कालिक भावना क्या होती है? (Emotional Recall)" },
+            { "id": 180, "type": "likert", "text": "180. क्या आप किसी विषय को सीखते समय केवल परीक्षा पास करने के लिए सतही अध्ययन की बजाय उसके मूल तक जाकर गहरा अध्ययन करना पसंद करते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 19,
+        "moduleName": "रचनात्मकता (Creativity)",
+        "questions": [
+            { "id": 181, "type": "likert", "text": "181. क्या आप स्वयं को एक रचनात्मक (Creative) या लीक से हटकर सोचने वाले व्यक्ति के रूप में देखते हैं? (Likert Scale)" },
+            { "id": 182, "type": "likert", "text": "182. जब आप किसी समस्या को देखते हैं, तो क्या आपके दिमाग में सहज रूप से उसके कई अलग-अलग संभावित समाधान आते हैं? (Likert Scale)" },
+            { "id": 183, "type": "likert", "text": "183. क्या आप दो पूरी तरह से अलग और असंबंधित क्षेत्रों के विचारों को आपस में जोड़कर कोई नया दृष्टिकोण बना सकते हैं? (Likert Scale)" },
+            { "id": 184, "type": "text", "text": "184. जब आपको कोई अनोखा या नया विचार आता है, तो आपके अनुसार उस रचनात्मकता का मुख्य स्रोत क्या होता है? (Sentence Completion)" },
+            { "id": 185, "type": "likert", "text": "185. क्या आप बिना इस डर के कि लोग क्या सोचेंगे, अपने मन में बेहद अनोखे या \"अजीब\" विचारों को आने और पनपने देते हैं? (Likert Scale)" },
+            { "id": 186, "type": "text", "text": "186. जब आप अपने किसी मौलिक विचार या योजना को सफलतापूर्वक वास्तविक रूप देते हैं, तो आपको अंदर से कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 187, "type": "likert", "text": "187. क्या आप अक्सर अपने दैनिक जीवन में विचारों की कमी या मानसिक अवरोध (Creative Block) महसूस करते हैं? (Likert Scale)" },
+            { "id": 188, "type": "mcq", "text": "188. आप स्वयं को किस स्थिति या मानसिक अवस्था में सबसे अधिक रचनात्मक और नए विचारों से भरपूर पाते हैं? (Behavior Frequency)", "options": ["जब मैं पूरी तरह से शांत, अकेला और तनावमुक्त होता हूँ", "जब मैं किसी कठिन समस्या या दबाव की स्थिति में काम कर रहा होता हूँ", "जब मैं अन्य लोगों के साथ बैठकर विचार-मंथन (Brainstorming) कर रहा होता हूँ", "जब मैं प्रकृति के करीब होता हूँ या यात्रा कर रहा होता हूँ"] },
+            { "id": 189, "type": "likert", "text": "189. क्या आप किसी नए विचार को जन्म देते समय ही तुरंत उसका मूल्यांकन या आलोचना करने की बजाय उसे पहले खुलकर बहने देते हैं? (Likert Scale)" },
+            { "id": 190, "type": "likert", "text": "190. \"रचनात्मकता कुछ नया खोजना नहीं, बल्कि पहले से मौजूद चीजों को आपस में नए तरीके से जोड़ना है\" – क्या आप इसे मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 20,
+        "moduleName": "जिज्ञासा (Curiosity)",
+        "questions": [
+            { "id": 191, "type": "likert", "text": "191. क्या आप अपने दैनिक जीवन में या दूसरों से बातचीत करते समय अक्सर \"क्यों\" और \"कैसे\" जैसे सवाल पूछते हैं? (Likert Scale)" },
+            { "id": 192, "type": "mcq", "text": "192. जब आप कोई पूरी तरह से नई, अनजानी या रहस्यमयी चीज देखते हैं, तो आपकी तत्काल प्रतिक्रिया क्या होती है? (MCQ)", "options": ["उसके बारे में तुरंत इंटरनेट या किताबों से सारी जानकारी जुटाने में लग जाता हूँ", "दूसरों से उसके बारे में पूछकर अपनी जिज्ञासा शांत करता हूँ", "उसे बस एक कौतूहल मानकर देखता हूँ और फिर अपने काम में लग जाता हूँ", "उसे पूरी तरह अनदेखा कर देता हूँ क्योंकि वह मेरे काम की नहीं है"] },
+            { "id": 193, "type": "likert", "text": "193. जब आपके मन में कोई सवाल उठता है, तो क्या आप उसे तब तक खोजते रहते हैं जब तक आपकी जिज्ञासा पूरी तरह शांत न हो जाए? (Likert Scale)" },
+            { "id": 194, "type": "text", "text": "194. ज्ञान या जीवन का वह कौन सा क्षेत्र है जिसके बारे में जानने के लिए आपके मन में सबसे अधिक तीव्र जिज्ञासा रहती है? (Sentence Completion)" },
+            { "id": 195, "type": "likert", "text": "195. क्या आप अपनी अत्यधिक जिज्ञासा को तब नियंत्रित कर सकते हैं जब वह आपके वर्तमान जरूरी काम में बाधा बन रही हो? (Likert Scale)" },
+            { "id": 196, "type": "text", "text": "196. जब आप किसी विषय के बारे में बिल्कुल नहीं जानते और लोग उस पर चर्चा कर रहे होते हैं, तो आपको मानसिक रूप से कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 197, "type": "likert", "text": "197. क्या आप अपनी जिज्ञासा को शांत करने के लिए एक व्यवस्थित योजना बनाकर (जैसे क्रमवार पढ़ना या कोर्स करना) काम करते हैं? (Likert Scale)" },
+            { "id": 198, "type": "forced-choice", "text": "198. आप किस तरह का ज्ञान अर्जित करना अधिक पसंद करते हैं: किसी एक विषय की पूरी गहराई में जाना या बहुत सारे विषयों की बुनियादी समझ रखना? (Forced Choice)", "options": ["किसी एक विषय की अत्यधिक गहराई में जाना (Depth of Knowledge)", "अनेक विविध विषयों की सामान्य और चौड़ी समझ रखना (Width of Knowledge)"] },
+            { "id": 199, "type": "likert", "text": "199. क्या आप अपनी इस जानने की तीव्र इच्छा (जिज्ञासा) को जीवन में आगे बढ़ने का एक महत्वपूर्ण सकारात्मक संसाधन मानते हैं? (Likert Scale)" },
+            { "id": 200, "type": "likert", "text": "200. \"तीव्र जिज्ञासा ही मानसिक ऊर्जा और जीवंतता का असली इंजन है\" – क्या आप इस विचार से पूरी तरह सहमत हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 21,
+        "moduleName": "करियर (Career)",
+        "questions": [
+            { "id": 201, "type": "text", "text": "201. आप अपने करियर को किस एक शब्द से परिभाषित करेंगे? (Sentence Completion)" },
+            { "id": 202, "type": "likert", "text": "202. क्या आप अपने करियर को पूरी तरह से \"अपना\" (स्वयं द्वारा चुना और नियंत्रित) मानते हैं? (Likert Scale)" },
+            { "id": 203, "type": "text", "text": "203. जब आप अपने करियर के भविष्य के बारे में सोचते हैं, तो आप आमतौर पर क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 204, "type": "likert", "text": "204. क्या आप अपने वर्तमान करियर पथ में निरंतर \"वृद्धि\" (Growth) और उन्नति देखते हैं? (Likert Scale)" },
+            { "id": 205, "type": "forced-choice", "text": "205. आप अपने करियर में किसे अधिक महत्व देते हैं: स्थिरता या निरंतर वृद्धि? (Forced Choice)", "options": ["सुरक्षा और स्थिरता (Stability)", "जोखिम और निरंतर वृद्धि (Growth)"] },
+            { "id": 206, "type": "likert", "text": "206. क्या आप अपने काम या करियर को केवल आजीविका नहीं, बल्कि एक \"मिशन\" (जीवन का उद्देश्य) मानते हैं? (Likert Scale)" },
+            { "id": 207, "type": "text", "text": "207. जब आप अपने करियर या व्यावसायिक जीवन में असफल होते हैं, तो आपकी पहली प्रतिक्रिया क्या होती है? (Sentence Completion)" },
+            { "id": 208, "type": "likert", "text": "208. क्या आप अपने करियर के निर्णयों को अपनी \"पारिवारिक जिम्मेदारी\" से पूरी तरह अलग रख पाते हैं? (Likert Scale)" },
+            { "id": 209, "type": "text", "text": "209. आपके सपनों का आदर्श कार्यदिवस (Ideal Workday) सुबह से शाम तक कैसा दिखाई देता है? (भविष्य दृश्यकरण)" },
+            { "id": 210, "type": "likert", "text": "210. क्या आप अपने वर्तमान कार्यस्थल या पेशेवर क्षेत्र में दूसरों से पर्याप्त \"सम्मान\" पाते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 22,
+        "moduleName": "धन (Money)",
+        "questions": [
+            { "id": 211, "type": "text", "text": "211. धन या पैसा आपके जीवन में वास्तव में क्या है? (Sentence Completion)" },
+            { "id": 212, "type": "likert", "text": "212. क्या आपको लगता है कि आप अपने धन के प्रवाह और खर्चों को पूरी तरह से \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+            { "id": 213, "type": "text", "text": "213. जब आप किसी बड़ी या अनावश्यक चीज़ पर पैसे खर्च करते हैं, तो आपको तुरंत कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 214, "type": "likert", "text": "214. क्या आप अपने संचित धन को ही अपने जीवन की असली \"सुरक्षा\" मानते हैं? (Likert Scale)" },
+            { "id": 215, "type": "forced-choice", "text": "215. आप जीवन में किससे अधिक डरते हैं: गरीबी से या मान-प्रतिष्ठा खोने (अपयश) से? (Forced Choice)", "options": ["गरीबी और वित्तीय अभाव (Poverty)", "अपयश और सामाजिक मान-प्रतिष्ठा खोना (Loss of Reputation)"] },
+            { "id": 216, "type": "likert", "text": "216. क्या आप धन को केवल एक अंतिम लक्ष्य नहीं, बल्कि अपनी स्वतंत्रता पाने का एक \"उपकरण\" मानते हैं? (Likert Scale)" },
+            { "id": 217, "type": "text", "text": "217. जब आप किसी जरूरतमंद को पैसे दान या उधार देते हैं, तो आपके मन में क्या भावना उठती है? (Emotional Recall)" },
+            { "id": 218, "type": "likert", "text": "218. क्या आपके धन कमाने और बचाने का मुख्य उद्देश्य स्वयं के बजाय अपने \"परिवार\" को सुरक्षित रखना है? (Likert Scale)" },
+            { "id": 219, "type": "text", "text": "219. आपके अनुसार आपके पास मौजूद धन और आपकी आंतरिक खुशी के बीच का क्या संबंध है? (Sentence Completion)" },
+            { "id": 220, "type": "likert", "text": "220. क्या आप अपने बजट को नियंत्रित रखने के लिए बहुत कड़ा या सख्त प्रयास करते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 23,
+        "moduleName": "नेतृत्व (Leadership)",
+        "questions": [
+            { "id": 221, "type": "likert", "text": "221. क्या आप सहज रूप से अपने आप को एक \"नेता\" (Leader) मानते हैं? (Likert Scale)" },
+            { "id": 222, "type": "text", "text": "222. जब आप किसी समूह या प्रोजेक्ट का नेतृत्व करते हैं, तो आपका पहला कदम क्या होता है? (Sentence Completion)" },
+            { "id": 223, "type": "likert", "text": "223. क्या आप अपने नेतृत्व को दूसरों पर अधिकार जताने के बजाय उनकी \"सेवा\" करने का माध्यम मानते हैं? (Likert Scale)" },
+            { "id": 224, "type": "mcq", "text": "224. जब आपकी टीम के सदस्य आपके निर्णय से असहमत होते हैं, तो आप आमतौर पर क्या करते हैं? (MCQ)", "options": ["उनकी असहमतियों को सुनकर अपने निर्णय में बदलाव करते हैं (सहयोग)", "अपने तर्कों से उन्हें समझाकर अपने निर्णय पर राजी करते हैं (प्रभाव)", "बहुमत का पालन करते हैं, चाहे मेरी निजी राय कुछ भी हो", "बिना किसी बहस के अपने निर्णय को अंतिम मानकर लागू करते हैं (आदेश)"] },
+            { "id": 225, "type": "likert", "text": "225. क्या आप अपने दैनिक जीवन और निर्णयों में दूसरों पर अपना स्पष्ट \"प्रभाव\" देखते हैं? (Likert Scale)" },
+            { "id": 226, "type": "forced-choice", "text": "226. आप दूसरों से काम करवाने के लिए किसे अधिक पसंद करते हैं: सीधे आदेश देना या उन्हें प्रेरित करना? (Forced Choice)", "options": ["सीधे और स्पष्ट आदेश देना (Commanding)", "उन्हें प्रेरित करके काम के लिए तैयार करना (Inspiring)"] },
+            { "id": 227, "type": "likert", "text": "227. क्या आप नेतृत्व को केवल एक पद नहीं, बल्कि एक भारी \"जिम्मेदारी\" मानते हैं? (Likert Scale)" },
+            { "id": 228, "type": "likert", "text": "228. जब आपकी टीम के सामने यह साबित हो जाता है कि आप गलत थे, तो क्या आप अपनी गलती तुरंत स्वीकार कर लेते हैं? (Likert Scale)" },
+            { "id": 229, "type": "likert", "text": "229. क्या आप नेतृत्व करने के अनुभवों को अपने व्यक्तिगत \"विकास\" का मुख्य माध्यम मानते हैं? (Likert Scale)" },
+            { "id": 230, "type": "likert", "text": "230. \"सच्चा नेतृत्व अधिकारों से नहीं, बल्कि आपके सकारात्मक प्रभाव (नेतृत्व = प्रभाव) से तय होता है\" – क्या आप इसे मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 24,
+        "moduleName": "संबंध (Relationships)",
+        "questions": [
+            { "id": 231, "type": "text", "text": "231. आप अपने व्यक्तिगत संबंधों को किस एक शब्द से परिभाषित करेंगे? (Sentence Completion)" },
+            { "id": 232, "type": "likert", "text": "232. क्या आप अपने वर्तमान करीबी संबंधों में पूरी तरह से \"सुरक्षित\" महसूस करते हैं? (Likert Scale)" },
+            { "id": 233, "type": "text", "text": "233. जब आप किसी व्यक्ति के भावनात्मक रूप से बहुत करीब आते हैं, तो आप मन में क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 234, "type": "likert", "text": "234. क्या आप अपने करीबी संबंधों में बिना किसी मुखौटे के पूरी तरह से \"असली या वास्तविक\" हो सकते हैं? (Likert Scale)" },
+            { "id": 235, "type": "forced-choice", "text": "235. आप अपने रिश्तों में किसे अधिक महत्व देते हैं: कुछ बेहद गहरे संबंध (गुणवत्ता) या बहुत सारे सामान्य संबंध (मात्रा)? (Forced Choice)", "options": ["गहरे और चुनिंदा रिश्ते (Quality)", "व्यापक और अधिक रिश्ते (Quantity)"] },
+            { "id": 236, "type": "likert", "text": "236. क्या आप मानते हैं कि किसी भी रिश्ते को बनाए रखने के लिए लगातार सचेत प्रयास या \"काम\" करने की आवश्यकता होती है? (Likert Scale)" },
+            { "id": 237, "type": "text", "text": "237. जब आपका कोई महत्वपूर्ण या पुराना संबंध अचानक टूटता है, तो आप उस स्थिति का सामना कैसे करते हैं? (Sentence Completion)" },
+            { "id": 238, "type": "likert", "text": "238. क्या आप अपने रिश्तों में बिना किसी संकोच के अपनी व्यक्तिगत \"सीमाएं\" (Boundaries) तय कर सकते हैं? (Likert Scale)" },
+            { "id": 239, "type": "text", "text": "239. जब आप अपने पुराने रिश्तों पर नजर डालते हैं, तो आपको अपने रिश्तों का सामान्य पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 240, "type": "likert", "text": "240. क्या आप अपने रिश्तों में आने वाले उतार-चढ़ाव को अपने व्यक्तिगत \"विकास\" का हिस्सा मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 25,
+        "moduleName": "मित्रता (Friendship)",
+        "questions": [
+            { "id": 241, "type": "text", "text": "241. आपके लिए आपकी मित्रता का असली मतलब क्या है? (Sentence Completion)" },
+            { "id": 242, "type": "likert", "text": "242. क्या आप अपने मित्रों के समूह में बिना किसी झिझक के पूरी तरह से \"सुरक्षित\" महसूस करते हैं? (Likert Scale)" },
+            { "id": 243, "type": "text", "text": "243. लंबे समय के बाद जब आप अपने करीबी मित्रों से मिलते हैं, तो आपको अंदर से कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 244, "type": "likert", "text": "244. क्या आप अपने दोस्तों के साथ अपनी कमजोरियों और गलतियों को लेकर भी बिल्कुल \"असली\" हो सकते हैं? (Likert Scale)" },
+            { "id": 245, "type": "forced-choice", "text": "245. मित्रता में आप किसे अधिक प्राथमिकता देते हैं: 1-2 बेहद गहरे और पक्के दोस्त (गहराई) या एक बड़ा और हंसमुख सोशल सर्कल (चौड़ाई)? (Forced Choice)", "options": ["बेहद गहरे और चुनिंदा दोस्त (Depth)", "बड़ा और विविध मित्रों का समूह (Breadth)"] },
+            { "id": 246, "type": "likert", "text": "246. क्या आप अपनी मित्रता की सूची को बहुत सोच-समझकर और \"चुनिंदा\" (Selective) रखते हैं? (Likert Scale)" },
+            { "id": 247, "type": "likert", "text": "247. जब आप अकेले या उदास होते हैं, तो क्या आपको तुरंत अपने दोस्तों की कमी महसूस होती है? (Likert Scale)" },
+            { "id": 248, "type": "likert", "text": "248. क्या आप बिना किसी संकोच या आत्म-सम्मान की चिंता के अपने मित्रों से कठिन समय में \"मदद\" मांग सकते हैं? (Likert Scale)" },
+            { "id": 249, "type": "text", "text": "249. आपके जीवन में किसी भी अच्छे मित्र के लिए वह अंतिम सीमा (Boundary) क्या है जिसे पार करने पर आप दोस्ती तोड़ सकते हैं? (Sentence Completion)" },
+            { "id": 250, "type": "likert", "text": "250. क्या आप अपने जीवन में अच्छे मित्रों को अपनी सबसे मूल्यवान \"संपत्ति या थाती\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 26,
+        "moduleName": "प्रेम (Love)",
+        "questions": [
+            { "id": 251, "type": "text", "text": "251. आपके व्यक्तिगत दृष्टिकोण में \"प्रेम\" का वास्तविक अर्थ क्या है? (Sentence Completion)" },
+            { "id": 252, "type": "likert", "text": "252. क्या आप प्रेम संबंधों को पूरी तरह से \"सुरक्षित\" और संबल देने वाला मानते हैं? (Likert Scale)" },
+            { "id": 253, "type": "text", "text": "253. जब आप किसी से गहरा प्रेम करते हैं, तो आपके भीतर सबसे प्रबल भावना क्या होती है? (Emotional Recall)" },
+            { "id": 254, "type": "likert", "text": "254. क्या आप अपने प्रेम को पूरी तरह से \"निःस्वार्थ\" (बिना किसी बदले की उम्मीद के) मानते हैं? (Likert Scale)" },
+            { "id": 255, "type": "forced-choice", "text": "255. किसी भी प्रेम संबंध में आपके लिए क्या अधिक महत्वपूर्ण है: अत्यधिक गहरा प्रेम या अटूट आपसी सम्मान? (Forced Choice)", "options": ["अत्यधिक गहरा प्रेम (Love)", "आपसी गरिमा और सम्मान (Respect)"] },
+            { "id": 256, "type": "likert", "text": "256. क्या आप प्रेम को एक स्वतः बहने वाली भावना के बजाय सचेत रूप से संवारने वाला \"काम\" मानते हैं? (Likert Scale)" },
+            { "id": 257, "type": "text", "text": "257. जब आप किसी के साथ प्रेम में होते हैं, तो आप उसे व्यक्त करने के लिए सामान्यतः क्या करते हैं? (Sentence Completion)" },
+            { "id": 258, "type": "likert", "text": "258. क्या आप प्रेम संबंध में बंधने के बाद भी अपनी व्यक्तिगत \"स्वतंत्रता\" को अक्षुण्ण महसूस करते हैं? (Likert Scale)" },
+            { "id": 259, "type": "text", "text": "259. अपने प्रेम के अनुभवों को देखते हुए आपको अपना सामान्य प्रेम पैटर्न (Love Pattern) क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 260, "type": "likert", "text": "260. क्या आप प्रेम को एक ठहराव के बजाय दोनों साझेदारों के व्यक्तिगत \"विकास\" का माध्यम मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 27,
+        "moduleName": "अनुबंध शैली (Attachment Style)",
+        "questions": [
+            { "id": 261, "type": "text", "text": "261. जब आपका कोई बहुत करीबी व्यक्ति आपसे अचानक भावनात्मक दूरी बना लेता है, तो आपके मन में क्या प्रतिक्रिया होती है? (Emotional Recall)" },
+            { "id": 262, "type": "likert", "text": "262. क्या आप अपने संबंधों में बिना किसी असुरक्षा के खुद को सहज और सुरक्षित महसूस करते हैं? (Likert Scale)" },
+            { "id": 263, "type": "likert", "text": "263. जब आप किसी व्यक्ति के बहुत करीब आ रहे होते हैं, तो क्या आपको अपनी स्वतंत्रता खोने का डर सताता है? (Likert Scale)" },
+            { "id": 264, "type": "forced-choice", "text": "264. आप अपने रिश्तों में किस स्थिति से सबसे अधिक डरते हैं: अकेले रह जाने से या रिश्तों में दम घुटने से? (Forced Choice)", "options": ["अकेलापन और उपेक्षा (Fear of Abandonment)", "निजी स्वतंत्रता का हनन या घुटन (Fear of Engulfment)"] },
+            { "id": 265, "type": "likert", "text": "265. क्या आप अपने करीबी रिश्तों में कई बार खुद को बेहद कमजोर या \"असहाय\" महसूस करते हैं? (Likert Scale)" },
+            { "id": 266, "type": "likert", "text": "266. जब आपका कोई करीबी किसी बात से परेशान होता है, तो क्या आप अनजाने में खुद को ही उसका जिम्मेदार मानने लगते हैं? (Likert Scale)" },
+            { "id": 267, "type": "likert", "text": "267. क्या आपको अक्सर ऐसा महसूस होता है कि आपके रिश्तेदार या पार्टनर आपको \"नियंत्रित\" करने की कोशिश कर रहे हैं? (Likert Scale)" },
+            { "id": 268, "type": "text", "text": "268. दूसरों के साथ जुड़ने और दूर जाने के अपने व्यवहार को देखते हुए आपका लगाव या अनुबंध पैटर्न (Attachment Pattern) क्या है? (Sentence Completion)" },
+            { "id": 269, "type": "likert", "text": "269. क्या आप अपने जीवन के सबसे करीबी संबंधों में भी पूरी तरह से स्वतंत्र महसूस कर पाते हैं? (Likert Scale)" },
+            { "id": 270, "type": "likert", "text": "270. \"सच्चा लगाव ही हमारे जीवन को स्थिरता और सुरक्षा देता है (अनुबंध = सुरक्षा)\" – क्या आप इसे मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 28,
+        "moduleName": "संचार (Communication)",
+        "questions": [
+            { "id": 271, "type": "text", "text": "271. आप अपनी बातचीत और विचारों के आदान-प्रदान (संचार) को किस एक शब्द से परिभाषित करेंगे? (Sentence Completion)" },
+            { "id": 272, "type": "likert", "text": "272. क्या आप कठिन या असहज परिस्थितियों में भी अपने विचारों को दूसरों के सामने \"स्पष्ट\" रूप से रख पाते हैं? (Likert Scale)" },
+            { "id": 273, "type": "text", "text": "273. जब आप किसी नए व्यक्ति या समूह से बात कर रहे होते हैं, तो आप मानसिक रूप से क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 274, "type": "likert", "text": "274. क्या आप अपने भीतर उठने वाली जटिल भावनाओं को बिना किसी संकोच के सटीक \"शब्दों\" में व्यक्त कर पाते हैं? (Likert Scale)" },
+            { "id": 275, "type": "forced-choice", "text": "275. संचार के दौरान आप किसे अधिक महत्वपूर्ण मानते हैं: अपनी बात को प्रभावशाली ढंग से कहना या दूसरे की बात को ध्यान से सुनना? (Forced Choice)", "options": ["अपनी बात को स्पष्ट और प्रभावी ढंग से कहना (Speaking)", "सामने वाले की बात को गहराई से सुनना और समझना (Listening)"] },
+            { "id": 276, "type": "likert", "text": "276. क्या आप मानते हैं कि आपका संचार दूसरों को आपकी बात समझाने में पूरी तरह से \"प्रभावी\" है? (Likert Scale)" },
+            { "id": 277, "type": "text", "text": "277. जब बातचीत के दौरान किसी के द्वारा आपको गलत समझा जाता है, तो आप स्थिति को स्पष्ट करने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 278, "type": "likert", "text": "278. क्या आप दूसरों से बात करते समय अपनी कड़वी या असहज सच्चाइयों को लेकर भी पूरी तरह से \"ईमानदार\" रह पाते हैं? (Likert Scale)" },
+            { "id": 279, "type": "text", "text": "279. लोगों के साथ आपकी आम बातचीत के आधार पर आपका संचार पैटर्न (Communication Pattern) क्या है? (Sentence Completion)" },
+            { "id": 280, "type": "likert", "text": "280. क्या आप बातचीत की कला (संचार) को एक ऐसी कला मानते हैं जिसे लगातार अभ्यास से ही सुधारा जा सकता है? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 29,
+        "moduleName": "संघर्ष समाधान (Conflict Resolution)",
+        "questions": [
+            { "id": 281, "type": "text", "text": "281. जब आपका किसी करीबी या सहकर्मी से कोई गंभीर वैचारिक मतभेद या झगड़ा होता है, तो आप सबसे पहले क्या करते हैं? (Sentence Completion)" },
+            { "id": 282, "type": "likert", "text": "282. क्या आप आपसी टकराव और बहस से बचने के लिए अपने विचारों को दबाकर अक्सर संघर्ष को टालने (Avoid) का प्रयास करते हैं? (Likert Scale)" },
+            { "id": 283, "type": "text", "text": "283. जब कोई व्यक्ति आपके सामने आपसे पूरी तरह असहमत होता है, तो उस क्षण आपके शरीर और मन में क्या प्रतिक्रिया होती है? (Emotional Recall)" },
+            { "id": 284, "type": "likert", "text": "284. क्या आप आपसी मतभेद या संघर्ष को रिश्ते के लिए एक बड़ा खतरा या \"समस्या\" मानते हैं? (Likert Scale)" },
+            { "id": 285, "type": "forced-choice", "text": "285. किसी भी बहस या मतभेद के दौरान आपके लिए क्या अधिक महत्वपूर्ण है: अपनी बात को सही साबित करना (जीत) या आपसी रिश्ते की गरिमा बनाए रखना? (Forced Choice)", "options": ["तर्क में अपनी बात को सही साबित करना (Winning)", "आपसी संबंध को सुरक्षित और मधुर रखना (Relationship)"] },
+            { "id": 286, "type": "likert", "text": "286. क्या आप किसी बहुत तीखे या गुस्से वाले संघर्ष के दौरान भी खुद को भीतर से पूरी तरह \"शांत\" रख पाते हैं? (Likert Scale)" },
+            { "id": 287, "type": "mcq", "text": "287. किसी तीखी बहस या मनमुटाव के बाद, आप सामान्यतः कितने समय तक उस शिकायत को मन में याद रखते हैं? (Behavior Frequency)", "options": ["कुछ ही घंटों में सब कुछ भूलकर सामान्य हो जाता हूँ", "एक-दो दिन तक मन में थोड़ी कड़वाहट रहती है", "काफी लंबे समय तक (हफ्तों या महीनों तक) वह बात चुभती रहती है", "मैं उसे कभी नहीं भूलता, भले ही ऊपर से सामान्य व्यवहार करूँ"] },
+            { "id": 288, "type": "likert", "text": "288. क्या आप संघर्ष समाधान की प्रक्रिया को आपस में जुड़ने और एक-दूसरे को बेहतर समझने का एक जरिया मानते हैं? (Likert Scale)" },
+            { "id": 289, "type": "text", "text": "289. विवादों या मतभेदों का सामना करने के तरीकों को देखते हुए आपका सामान्य संघर्ष पैटर्न (Conflict Pattern) क्या है? (Sentence Completion)" },
+            { "id": 290, "type": "likert", "text": "290. क्या आप किसी भी मतभेद को एक समस्या मानने के बजाय रिश्ते को मजबूत करने का एक बेहतरीन \"अवसर\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 30,
+        "moduleName": "तनाव (Stress)",
+        "questions": [
+            { "id": 291, "type": "text", "text": "291. आपके व्यक्तिगत और दैनिक जीवन में \"तनाव\" (Stress) की वास्तविक परिभाषा क्या है? (Sentence Completion)" },
+            { "id": 292, "type": "likert", "text": "292. क्या आप तनाव के अत्यधिक बढ़ने से पहले ही उसके शुरुआती मानसिक और शारीरिक लक्षणों को पहचान लेते हैं? (Likert Scale)" },
+            { "id": 293, "type": "text", "text": "293. जब आप किसी भारी मानसिक दबाव या समय सीमा (Deadline) के तनाव में होते हैं, तो आप शरीर में क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 294, "type": "likert", "text": "294. क्या आपको लगता है कि आप तनावपूर्ण परिस्थितियों में भी अपने मानसिक संतुलन को पूरी तरह \"नियंत्रित\" रख सकते हैं? (Likert Scale)" },
+            { "id": 295, "type": "forced-choice", "text": "295. आपको किस तरह की परिस्थिति अधिक तनाव देती है: भविष्य की कोई अनजानी अनहोनी या वर्तमान की कोई जानी-पहचानी समस्या? (Forced Choice)", "options": ["भविष्य की अनजानी और अनिश्चित परिस्थितियां (The Unknown)", "वर्तमान की कोई स्पष्ट और बड़ी समस्या (The Known)"] },
+            { "id": 296, "type": "likert", "text": "296. क्या आप तनाव को हमेशा एक नकारात्मक बाधा मानने की बजाय काम को तेजी से पूरा करने का एक सकारात्मक प्रेरक मानते हैं? (Likert Scale)" },
+            { "id": 297, "type": "text", "text": "297. जब अचानक आप पर अत्यधिक मानसिक या काम का तनाव हावी हो जाता है, तो आप खुद को शांत करने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 298, "type": "likert", "text": "298. क्या आप तनाव को एक चेतावनी या \"संकेत\" मानते हैं जो यह बताता है कि जीवन के किस हिस्से पर तुरंत ध्यान देने की आवश्यकता है? (Likert Scale)" },
+            { "id": 299, "type": "text", "text": "299. दैनिक जीवन की कठिनाइयों पर आपकी प्रतिक्रिया के आधार पर आपका तनाव से निपटने का पैटर्न (Stress Coping Pattern) क्या है? (Sentence Completion)" },
+            { "id": 300, "type": "likert", "text": "300. क्या आप तनावपूर्ण और कठिन परिस्थितियों का डटकर सामना करने की प्रक्रिया को अपने आंतरिक \"विकास\" का माध्यम मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 31,
+        "moduleName": "चिंता पैटर्न (Anxiety Patterns)",
+        "questions": [
+            { "id": 301, "type": "text", "text": "301. आपके जीवन में चिंता (Anxiety) का सबसे मुख्य या बार-बार सामने आने वाला स्रोत क्या है? (Sentence Completion)" },
+            { "id": 302, "type": "likert", "text": "302. क्या आप चिंता हावी होने से पहले ही उसके शारीरिक या मानसिक लक्षणों को पहचान लेते हैं? (Likert Scale)" },
+            { "id": 303, "type": "text", "text": "303. जब आप अत्यधिक चिंतित महसूस करते हैं, तो आपके शरीर और मन में कैसी भावनाएं उठती हैं? (Emotional Recall)" },
+            { "id": 304, "type": "likert", "text": "304. क्या आप अपनी चिंता को बढ़ने से रोकने और उसे शांत करने में सक्षम महसूस करते हैं? (Likert Scale)" },
+            { "id": 305, "type": "forced-choice", "text": "305. आपको किस बारे में सोचने पर अधिक चिंता महसूस होती है: भविष्य की अनिश्चितता या वर्तमान की चुनौतियां? (Forced Choice)", "options": ["भविष्य की अनिश्चितता (Future)", "वर्तमान की चुनौतियां (Present)"] },
+            { "id": 306, "type": "likert", "text": "306. क्या आप चिंता को एक नकारात्मक बाधा के बजाय खुद को सचेत और तैयार करने का एक उपयोगी \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 307, "type": "text", "text": "307. जब आप अत्यधिक चिंतित महसूस कर रहे होते हैं, तो उस स्थिति से उबरने के लिए आप सबसे पहले क्या करते हैं? (Sentence Completion)" },
+            { "id": 308, "type": "likert", "text": "308. क्या आप अपनी चिंता को एक \"संकेत\" मानते हैं जो यह बताता है कि जीवन के किस पहलू में सुधार की तुरंत आवश्यकता है? (Likert Scale)" },
+            { "id": 309, "type": "text", "text": "309. अपने दैनिक जीवन के अनुभवों को देखते हुए आपको अपनी चिंता का सामान्य पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 310, "type": "likert", "text": "310. क्या आप अपनी चिंता का सामना करने और उसे हल करने की प्रक्रिया को अपने व्यक्तिगत \"विकास\" का हिस्सा मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 32,
+        "moduleName": "डर (Fear)",
+        "questions": [
+            { "id": 311, "type": "text", "text": "311. आपका सबसे गहरा या अवचेतन स्तर का डर क्या है जो आपको अक्सर प्रभावित करता है? (Sentence Completion)" },
+            { "id": 312, "type": "likert", "text": "312. क्या आप अपने मन में उठने वाले गहरे डरों के वास्तविक कारणों को आसानी से पहचान लेते हैं? (Likert Scale)" },
+            { "id": 313, "type": "text", "text": "313. जब आप किसी वास्तविक या काल्पनिक चीज़ से डरते हैं, तो उस क्षण आप मन में क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 314, "type": "likert", "text": "314. क्या आप डर महसूस होने की स्थिति में भी अपने व्यवहार और निर्णयों को पूरी तरह नियंत्रित रख सकते हैं? (Likert Scale)" },
+            { "id": 315, "type": "forced-choice", "text": "315. आपके लिए इन दोनों में से अधिक भयावह स्थिति कौन सी है: बिल्कुल अकेले रह जाना या अपने लक्ष्यों में पूरी तरह असफल होना? (Forced Choice)", "options": ["अकेलापन (Loneliness)", "असफलता (Failure)"] },
+            { "id": 316, "type": "likert", "text": "316. क्या आप अपने डर को खुद को सुरक्षित रखने और सीमाओं को समझने का एक सकारात्मक \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 317, "type": "text", "text": "317. जब आप किसी गहरी आशंका या डर का सामना कर रहे होते हैं, तो आप सामान्यतः क्या कदम उठाते हैं? (Sentence Completion)" },
+            { "id": 318, "type": "likert", "text": "318. क्या आप अपने डर को एक \"संकेत\" मानते हैं जो आपको उन क्षेत्रों के बारे में सचेत करता है जहाँ आपको अधिक मजबूत होने की जरूरत है? (Likert Scale)" },
+            { "id": 319, "type": "text", "text": "319. अपने पुराने अनुभवों को देखते हुए आपको अपने डरने और उसका सामना करने का सामान्य पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 320, "type": "likert", "text": "320. क्या आप अपने डरों का सामना करने की हिम्मत जुटाने को अपने व्यक्तिगत \"विकास\" की यात्रा मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 33,
+        "moduleName": "शर्म (Shame)",
+        "questions": [
+            { "id": 321, "type": "text", "text": "321. आपके अनुसार \"शर्म\" (Shame) या हीनता की भावना आपके लिए वास्तव में क्या है? (Sentence Completion)" },
+            { "id": 322, "type": "likert", "text": "322. जब आपके मन में स्वयं को लेकर कोई हीन भावना या शर्म उठती है, तो क्या आप उसे तुरंत पहचान पाते हैं? (Likert Scale)" },
+            { "id": 323, "type": "text", "text": "323. जब आप किसी स्थिति में खुद को लेकर बहुत अधिक शर्मिंदा या हीन महसूस करते हैं, तो आपके भीतर क्या भावनाएं पैदा होती हैं? (Emotional Recall)" },
+            { "id": 324, "type": "likert", "text": "324. क्या आप अपनी हीनता या शर्म की भावना को नियंत्रित करके सकारात्मकता की ओर बढ़ सकते हैं? (Likert Scale)" },
+            { "id": 325, "type": "forced-choice", "text": "325. आप किस बात को लेकर अधिक शर्मिंदगी या हीनता महसूस करते हैं: अपनी की हुई गलतियों के बारे में या अपनी जन्मजात कमजोरियों/कमियों के बारे में? (Forced Choice)", "options": ["मेरी की हुई गलतियाँ (My Mistakes)", "मेरी कमियाँ या कमजोरियाँ (My Weaknesses)"] },
+            { "id": 326, "type": "likert", "text": "326. क्या आप शर्म को स्वयं की नैतिक सीमाओं को समझने और सुधार करने का एक सकारात्मक \"संसाधन\" मान पाते हैं? (Likert Scale)" },
+            { "id": 327, "type": "text", "text": "327. जब आप स्वयं को लेकर बहुत अधिक शर्मिंदगी या हीनता महसूस कर रहे होते हैं, तो आप उससे बचने के लिए आमतौर पर क्या करते हैं? (Sentence Completion)" },
+            { "id": 328, "type": "likert", "text": "328. क्या आप अपनी शर्म को एक आंतरिक \"संकेत\" मानते हैं जो यह दिखाता है कि आपको आत्म-स्वीकृति पर काम करने की जरूरत है? (Likert Scale)" },
+            { "id": 329, "type": "text", "text": "329. स्वयं के प्रति उठने वाले संकोच या हीनता की भावनाओं को देखते हुए आपका शर्म पैटर्न क्या है? (Sentence Completion)" },
+            { "id": 330, "type": "likert", "text": "330. क्या आप शर्म की भावना से उबरने और आत्म-करुणा सीखने को अपने व्यक्तिगत \"विकास\" का हिस्सा मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 34,
+        "moduleName": "दोष (Guilt)",
+        "questions": [
+            { "id": 331, "type": "text", "text": "331. आपके दृष्टिकोण में \"दोष भाव\" (Guilt) या ग्लानि की भावना का क्या अर्थ है? (Sentence Completion)" },
+            { "id": 332, "type": "likert", "text": "332. जब आप अनजाने में कुछ गलत करते हैं, तो क्या आप अपने भीतर उठने वाले दोष भाव को आसानी से पहचान लेते? (Likert Scale)" },
+            { "id": 333, "type": "text", "text": "333. जब आप किसी बात के लिए खुद को दोषी महसूस करते हैं, तो आपके मन में क्या विचार और भावनाएं हावी होती हैं? (Emotional Recall)" },
+            { "id": 334, "type": "likert", "text": "334. क्या आप आत्म-ग्लानि की भावना से बाहर निकलकर खुद को माफ करने और स्थिति को सुधारने में सक्षम हैं? (Likert Scale)" },
+            { "id": 335, "type": "forced-choice", "text": "335. आप किसके प्रति की गई चूक या गलती के लिए अधिक दोषी महसूस करते हैं: स्वयं के प्रति या दूसरों की अपेक्षाओं के प्रति? (Forced Choice)", "options": ["स्वयं के मूल्यों के प्रति चूक (Guilt towards Self)", "दूसरों के प्रति या उनकी उम्मीदें टूटना (Guilt towards Others)"] },
+            { "id": 336, "type": "likert", "text": "336. क्या आप दोष भाव को अपनी गलतियों को सुधारने और जिम्मेदारी स्वीकार करने का एक उपयोगी \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 337, "type": "text", "text": "337. जब आप किसी बात के लिए गहरा दोष भाव (ग्लानि) महसूस करते हैं, तो आप स्थिति को सुधारने के लिए क्या कदम उठाते हैं? (Sentence Completion)" },
+            { "id": 338, "type": "likert", "text": "338. क्या आप दोष भाव को एक \"संकेत\" मानते हैं जो यह दिखाता है कि आपके नैतिक मूल्य और संवेदनशीलता पूरी तरह जीवित हैं? (Likert Scale)" },
+            { "id": 339, "type": "text", "text": "339. गलतियाँ होने पर आपकी आंतरिक प्रतिक्रियाओं के आधार पर आपका दोष पैटर्न (Guilt Pattern) क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 340, "type": "likert", "text": "340. क्या आप अपनी गलतियों को स्वीकार करके उनसे सीखने की प्रक्रिया को अपने नैतिक \"विकास\" का माध्यम मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 35,
+        "moduleName": "आत्मविश्वास (Confidence)",
+        "questions": [
+            { "id": 341, "type": "text", "text": "341. आपके जीवन में आपका आत्मविश्वास (Confidence) सबसे अधिक कहाँ से और किस चीज़ से आता है? (Sentence Completion)" },
+            { "id": 342, "type": "likert", "text": "342. क्या आप कठिन परिस्थितियों में भी अपने भीतर छिपे आत्मविश्वास के स्तर को स्पष्ट रूप से पहचान पाते हैं? (Likert Scale)" },
+            { "id": 343, "type": "text", "text": "343. जब आप किसी कार्य को लेकर पूरी तरह से आत्मविश्वासी महसूस करते हैं, तो आप मन में क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 344, "type": "likert", "text": "344. क्या आप जरूरत पड़ने पर अपने आत्मविश्वास को सचेत रूप से बढ़ा या नियंत्रित कर सकते हैं? (Likert Scale)" },
+            { "id": 345, "type": "forced-choice", "text": "345. आपके लिए कौन सा आत्मविश्वास अधिक स्थायी और मूल्यवान है: आपके भीतर का दृढ़ संकल्प (आंतरिक) या दूसरों की सराहना और सफलता (बाहरी)? (Forced Choice)", "options": ["मेरे भीतर की दृढ़ता और आत्म-विश्वास (Internal)", "बाहरी सराहना और मान्यता (External)"] },
+            { "id": 346, "type": "likert", "text": "346. क्या आप अपने आत्मविश्वास को नई चुनौतियों का सामना करने और जोखिम लेने का एक मुख्य \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 347, "type": "text", "text": "347. जब आप खुद को किसी नई स्थिति में कमजोर या आत्मविश्वास से रहित पाते हैं, तो आप खुद को तैयार करने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 348, "type": "likert", "text": "348. क्या आप आत्मविश्वास में आने वाली कमी को इस बात का \"संकेत\" मानते हैं कि आपको उस विषय में अधिक तैयारी की आवश्यकता है? (Likert Scale)" },
+            { "id": 349, "type": "text", "text": "349. अलग-अलग चुनौतियों का सामना करते हुए आपको अपने आत्मविश्वास के उतार-चढ़ाव का क्या पैटर्न दिखाई देता है? (Sentence Completion)" },
+            { "id": 350, "type": "likert", "text": "350. क्या आप अपने आत्मविश्वास को निरंतर बढ़ाने और मजबूत करने के प्रयासों को अपने जीवन का मुख्य \"विकास\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 36,
+        "moduleName": "आत्म-मूल्य (Self Worth)",
+        "questions": [
+            { "id": 351, "type": "text", "text": "351. आपके लिए आपकी उपलब्धियों या सफलताओं से इतर आपका आत्म-मूल्य (Self-Worth) वास्तव में क्या है? (Sentence Completion)" },
+            { "id": 352, "type": "likert", "text": "352. क्या आप दूसरों की टिप्पणियों के बावजूद अपने आंतरिक मूल्य या योग्यता को स्पष्ट रूप से पहचान पाते हैं? (Likert Scale)" },
+            { "id": 353, "type": "text", "text": "353. जब किसी असफलता के कारण आप क्षणिक रूप से अपना आत्म-मूल्य खोते हुए महसूस करते हैं, तो आपके मन में क्या चलता है? (Emotional Recall)" },
+            { "id": 354, "type": "likert", "text": "354. क्या आप परिस्थितियों के खराब होने पर भी अपने आत्म-मूल्य की भावना को स्थिर और नियंत्रित रख सकते हैं? (Likert Scale)" },
+            { "id": 355, "type": "forced-choice", "text": "355. आप अपने आत्म-मूल्य को किस पर आधारित करना पसंद करते हैं: अपनी खुद की नज़र में सम्मान (आंतरिक) या समाज में अपनी पहचान और हैसियत (बाहरी)? (Forced Choice)", "options": ["स्वयं की नज़र में आत्म-सम्मान (Internal Value)", "सामाजिक स्थिति और मान-प्रतिष्ठा (External Value)"] },
+            { "id": 356, "type": "likert", "text": "356. क्या आप अपने आत्म-मूल्य की दृढ़ भावना को जीवन के कठिन दौर से सुरक्षित बाहर निकलने का एक बड़ा \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 357, "type": "text", "text": "357. जब कोई आपके आत्म-सम्मान को ठेस पहुँचाता है या आपकी उपेक्षा करता है, तो आप उस स्थिति में क्या करते हैं? (Sentence Completion)" },
+            { "id": 358, "type": "likert", "text": "358. क्या आप आत्म-मूल्य में आने वाली गिरावट को एक आंतरिक \"संकेत\" मानते हैं कि आपको अपनी सीमाओं को अधिक मजबूत करने की जरूरत है? (Likert Scale)" },
+            { "id": 359, "type": "text", "text": "359. अपने जीवन के उतार-चढ़ावों को देखते हुए आपको अपने आत्म-मूल्य के बने रहने या डिगने का क्या पैटर्न दिखाई देता है? (Sentence Completion)" },
+            { "id": 360, "type": "likert", "text": "360. क्या आप अपने आत्म-मूल्य को बिना किसी शर्त के स्वीकार करने की कला को अपने जीवन का सबसे बड़ा \"विकास\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 37,
+        "moduleName": "सफलता (Success)",
+        "questions": [
+            { "id": 361, "type": "text", "text": "361. आपकी अपनी व्यक्तिगत दृष्टि में \"सफलता\" की वास्तविक परिभाषा क्या है? (Sentence Completion)" },
+            { "id": 362, "type": "likert", "text": "362. क्या आप जीवन के छोटे-छोटे क्षणों और छोटी उपलब्धियों में भी अपनी सफलता को स्पष्ट रूप से पहचान पाते हैं? (Likert Scale)" },
+            { "id": 363, "type": "text", "text": "363. जब आप किसी बड़े लक्ष्य को कड़ी मेहनत के बाद हासिल करते हैं, तो उस क्षण आपको वास्तव में कैसा महसूस होता है? (Emotional Recall)" },
+            { "id": 364, "type": "likert", "text": "364. क्या आप अपनी सफलता की दिशा और गति को अपने प्रयासों से नियंत्रित करने में खुद को सक्षम पाते हैं? (Likert Scale)" },
+            { "id": 365, "type": "forced-choice", "text": "365. सफलता पाने की यात्रा में आपके लिए क्या अधिक मायने रखता है: लक्ष्य तक पहुँचने की पूरी प्रक्रिया या अंतिम परिणाम? (Forced Choice)", "options": ["मेहनत और सीखने की प्रक्रिया (Process)", "अंतिम परिणाम और उपलब्धि (Outcome)"] },
+            { "id": 366, "type": "likert", "text": "366. क्या आप अपनी पिछली सफलताओं को अपने भविष्य के आत्म-विश्वास के लिए एक बड़ा \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 367, "type": "text", "text": "367. जब आप भरपूर प्रयास करने के बाद भी मनमुताबिक सफल नहीं हो पाते, तो आप आगे बढ़ने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 368, "type": "likert", "text": "368. क्या आप सफलता या विफलता को केवल एक \"संकेत\" मानते हैं जो यह दिखाता है कि आपकी दिशा सही है या नहीं? (Likert Scale)" },
+            { "id": 369, "type": "text", "text": "369. अपने अब तक के जीवन के अनुभवों को देखते हुए आपको अपनी सफलताओं का सामान्य पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 370, "type": "likert", "text": "370. क्या आप सफलता को केवल एक पड़ाव नहीं, बल्कि अपने निरंतर और समग्र व्यक्तिगत \"विकास\" की यात्रा मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 38,
+        "moduleName": "असफलता (Failure)",
+        "questions": [
+            { "id": 371, "type": "text", "text": "371. आपके दृष्टिकोण में \"असफलता\" (Failure) वास्तव में क्या है? (Sentence Completion)" },
+            { "id": 372, "type": "likert", "text": "372. क्या आप अपनी किसी विफलता के पीछे छिपे असली कारणों और अपनी गलतियों को निष्पक्ष होकर पहचान पाते हैं? (Likert Scale)" },
+            { "id": 373, "type": "text", "text": "373. जब आप किसी बहुत महत्वपूर्ण परीक्षा या काम में पूरी तरह असफल होते हैं, तो आपके मन में क्या प्रतिक्रिया होती है? (Emotional Recall)" },
+            { "id": 374, "type": "likert", "text": "374. क्या आप असफलता के बाद होने वाली निराशा से उबरने के लिए अपने विचारों और मनःस्थिति को नियंत्रित कर सकते हैं? (Likert Scale)" },
+            { "id": 375, "type": "forced-choice", "text": "375. आप इनमें से किस परिस्थिति का सामना करने से अधिक डरते हैं: प्रयास करने पर मिलने वाली असफलता से या समाज में मान-प्रतिष्ठा खोने से? (Forced Choice)", "options": ["असफलता और दोबारा प्रयास की मेहनत (Failure)", "अपयश और सामाजिक आलोचना (Loss of Reputation)"] },
+            { "id": 376, "type": "likert", "text": "376. क्या आप असफलता को एक पूर्णविराम न मानकर भविष्य की रणनीतियों को सुधारने का एक बड़ा \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 377, "type": "text", "text": "377. जब आप किसी कार्य में असफल हो जाते हैं, तो अपनी कमियों को दूर करने के लिए आप सबसे पहले क्या करते हैं? (Sentence Completion)" },
+            { "id": 378, "type": "likert", "text": "378. क्या आप असफलता को एक \"संकेत\" मानते हैं जो यह सचेत करता है कि अब आपको काम करने के तरीकों को बदलने की जरूरत है? (Likert Scale)" },
+            { "id": 379, "type": "text", "text": "379. विफलताओं का सामना करने की आपकी शैली को देखते हुए आपको अपना सामान्य असफलता पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 380, "type": "likert", "text": "380. क्या आप असफलता की ठोकरों से सीखकर मजबूत बनने को ही अपने चरित्र का असली \"विकास\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 39,
+        "moduleName": "उद्देश्य (Purpose)",
+        "questions": [
+            { "id": 381, "type": "text", "text": "381. आपके लिए अपने जीवन का एक स्पष्ट \"उद्देश्य\" (Purpose) होने का क्या अर्थ है? (Sentence Completion)" },
+            { "id": 382, "type": "likert", "text": "382. क्या आप अपने दैनिक जीवन के लक्ष्यों और अपने जीवन के दीर्घकालिक उद्देश्य के बीच एक स्पष्ट संरेखण पहचान पाते हैं? (Likert Scale)" },
+            { "id": 383, "type": "text", "text": "383. जब आप किसी ऐसे कार्य को करते हैं जो आपके जीवन के उद्देश्य से जुड़ा हो, तो आप मन में क्या महसूस करते हैं? (Emotional Recall)" },
+            { "id": 384, "type": "likert", "text": "384. क्या आपको लगता है कि आप अपने जीवन के उद्देश्य को हासिल करने की दिशा को खुद पूरी तरह नियंत्रित कर रहे हैं? (Likert Scale)" },
+            { "id": 385, "type": "forced-choice", "text": "385. आप जीवन में किसे अधिक महत्व देते हैं: एक सार्थक और उद्देश्यपूर्ण जीवन जीना या तात्कालिक सुख और आराम पाना? (Forced Choice)", "options": ["उद्देश्य और सार्थकता (Purpose)", "आराम, सुख और आनंद (Pleasure)"] },
+            { "id": 386, "type": "likert", "text": "386. क्या आप अपने जीवन के उद्देश्य को अपनी सभी बिखरी हुई ऊर्जाओं को एक दिशा में लगाने का मुख्य \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 387, "type": "text", "text": "387. जब आप जीवन की व्यस्तताओं में भटक जाते हैं और अपने उद्देश्य से दूर महसूस करते हैं, तो आप खुद को पुनः केंद्रित करने के लिए क्या करते हैं? (Sentence Completion)" },
+            { "id": 388, "type": "likert", "text": "388. क्या आप अपने भीतर उठने वाले असंतोष को इस बात का \"संकेत\" मानते हैं कि आपको अपने जीवन के उद्देश्य पर फिर से ध्यान देने की जरूरत है? (Likert Scale)" },
+            { "id": 389, "type": "text", "text": "389. अपने लक्ष्यों और प्राथमिकताओं को देखते हुए आपको अपने जीवन का सामान्य उद्देश्य पैटर्न क्या दिखाई देता है? (Sentence Completion)" },
+            { "id": 390, "type": "likert", "text": "390. क्या आप अपने जीवन के उद्देश्य की निरंतर खोज और उस पर चलने को ही अपना असली \"विकास\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+    {
+        "moduleNum": 40,
+        "moduleName": "जीवन का अर्थ (Meaning of Life)",
+        "questions": [
+            { "id": 391, "type": "text", "text": "391. आपके लिए संपूर्ण रूप से इस \"जीवन का वास्तविक अर्थ\" या सार्थकता क्या है? (Sentence Completion)" },
+            { "id": 392, "type": "likert", "text": "392. क्या आप अपने अस्तित्व और रोजमर्रा की जद्दोजहद के पीछे छुपे गहरे अर्थ को स्पष्ट रूप से पहचान पाते हैं? (Likert Scale)" },
+            { "id": 393, "type": "text", "text": "393. जब आप प्रकृति में या किसी गहरे अनुभव के दौरान जीवन की सार्थकता को गहराई से महसूस करते हैं, तो आपके भीतर क्या प्रतिक्रिया होती है? (Emotional Recall)" },
+            { "id": 394, "type": "likert", "text": "394. क्या आप मानते हैं कि आपके जीवन का अर्थ परिस्थितियों द्वारा तय नहीं होता, बल्कि आप इसे खुद सचेत रूप से नियंत्रित और निर्मित करते हैं? (Likert Scale)" },
+            { "id": 395, "type": "forced-choice", "text": "395. आप किसे अधिक महत्व देते हैं: पीड़ा सहकर भी एक गहरे अर्थपूर्ण जीवन की खोज करना या बिना किसी जटिलता के एक सुखी व सरल जीवन जीना? (Forced Choice)", "options": ["गहरा और अर्थपूर्ण जीवन (Meaningful Life)", "सरल और सुखद जीवन (Pleasant Life)"] },
+            { "id": 396, "type": "likert", "text": "396. क्या आप जीवन के अर्थ की अपनी समझ को कठिन और विषम परिस्थितियों में भी टूटने से बचाने वाला एक मजबूत \"संसाधन\" मानते हैं? (Likert Scale)" },
+            { "id": 397, "type": "text", "text": "397. जब आप कभी जीवन को पूरी तरह निरर्थक या उबाऊ महसूस करते हैं, तो अपने भीतर जीने की उमंग और अर्थ वापस लाने के लिए आप क्या करते हैं? (Sentence Completion)" },
+            { "id": 398, "type": "likert", "text": "398. क्या आप मन में उठने वाले अस्तित्ववादी सवालों (जैसे - 'मैं यहाँ क्यों हूँ?') को आत्मज्ञान की दिशा में बढ़ने का एक \"संकेत\" मानते हैं? (Likert Scale)" },
+            { "id": 399, "type": "text", "text": "399. जीवन में सुख, दुख और संघर्षों के प्रति अपने दृष्टिकोण को देखते हुए आपका सामान्य जीवन अर्थ पैटर्न क्या है? (Sentence Completion)" },
+            { "id": 400, "type": "likert", "text": "400. क्या आप जीवन के गहरे अर्थ को समझने और उस अनुसार जीने की प्रक्रिया को अपने अस्तित्व का चरम \"विकास\" मानते हैं? (Likert Scale)" }
+        ]
+    },
+  {
+    "moduleNum": 41,
+    "moduleName": "आध्यात्मिकता (Spirituality)",
+    "questions": [
+      { "id": 401, "type": "text", "text": "401. आपके लिए आध्यात्मिकता क्या है? (Sentence Completion)" },
+      { "id": 402, "type": "likert", "text": "402. क्या आप अपनी आध्यात्मिकता को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 403, "type": "text", "text": "403. जब आप आध्यात्मिक महसूस करते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 404, "type": "likert", "text": "404. क्या आप अपनी आध्यात्मिकता को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 405, "type": "forced-choice", "text": "405. आप किसे अधिक महत्व देते हैं: आध्यात्मिकता या विज्ञान? (Forced Choice)", "options": ["आध्यात्मिकता", "विज्ञान"] },
+      { "id": 406, "type": "likert", "text": "406. क्या आप अपनी आध्यात्मिकता को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 407, "type": "text", "text": "407. जब आप आध्यात्मिक नहीं महसूस करते, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 408, "type": "likert", "text": "408. क्या आप अपनी आध्यात्मिकता को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 409, "type": "text", "text": "409. आपकी आध्यात्मिकता पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 410, "type": "likert", "text": "410. क्या आप अपनी आध्यात्मिकता को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 42,
+    "moduleName": "समय दृष्टिकोण (Time Perspective)",
+    "questions": [
+      { "id": 411, "type": "text", "text": "411. आप अपने अतीत को किस शब्द से परिभाषित करेंगे? (Sentence Completion)" },
+      { "id": 412, "type": "likert", "text": "412. क्या आप अपने वर्तमान को \"जी\" रहे हैं? (Likert Scale)" },
+      { "id": 413, "type": "text", "text": "413. जब आप भविष्य के बारे में सोचते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 414, "type": "likert", "text": "414. क्या आप अपने समय को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 415, "type": "forced-choice", "text": "415. आप किसे अधिक महत्व देते हैं: अतीत, वर्तमान, या भविष्य? (Forced Choice)", "options": ["अतीत", "वर्तमान", "भविष्य"] },
+      { "id": 416, "type": "likert", "text": "416. क्या आप अपने समय को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 417, "type": "text", "text": "417. जब आप अपने समय को बर्बाद करते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 418, "type": "likert", "text": "418. क्या आप अपने समय को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 419, "type": "text", "text": "419. आपका समय पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 420, "type": "likert", "text": "420. क्या आप अपने समय को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 43,
+    "moduleName": "पछतावा (Regret)",
+    "questions": [
+      { "id": 421, "type": "text", "text": "421. आपका सबसे बड़ा पछतावा क्या है? (Sentence Completion)" },
+      { "id": 422, "type": "likert", "text": "422. क्या आप अपने पछतावे को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 423, "type": "text", "text": "423. जब आप पछतावा महसूस करते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 424, "type": "likert", "text": "424. क्या आप अपने पछतावे को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 425, "type": "forced-choice", "text": "425. आप किसे अधिक पछताते हैं: किए गए कामों या न किए गए कामों? (Forced Choice)", "options": ["किए गए काम", "न किए गए काम"] },
+      { "id": 426, "type": "likert", "text": "426. क्या आप अपने पछतावे को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 427, "type": "text", "text": "427. जब आप पछतावा महसूस करते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 428, "type": "likert", "text": "428. क्या आप अपने पछतावे को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 429, "type": "text", "text": "429. आपका पछतावा पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 430, "type": "likert", "text": "430. क्या आप अपने पछतावे को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 44,
+    "moduleName": "भविष्य का आत्म (Future Self)",
+    "questions": [
+      { "id": 431, "type": "text", "text": "431. आपका भविष्य का आत्म कैसा दिखता है? (भविष्य दृश्यकरण)" },
+      { "id": 432, "type": "likert", "text": "432. क्या आप अपने भविष्य के आत्म को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 433, "type": "text", "text": "433. जब आप अपने भविष्य के आत्म के बारे में सोचते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 434, "type": "likert", "text": "434. क्या आप अपने भविष्य के आत्म को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 435, "type": "forced-choice", "text": "435. आप किसे अधिक महत्व देते हैं: वर्तमान आत्म या भविष्य आत्म? (Forced Choice)", "options": ["वर्तमान आत्म", "भविष्य आत्म"] },
+      { "id": 436, "type": "likert", "text": "436. क्या आप अपने भविष्य के आत्म को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 437, "type": "text", "text": "437. जब आप अपने भविष्य के आत्म को खोते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 438, "type": "likert", "text": "438. क्या आप अपने भविष्य के आत्म को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 439, "type": "text", "text": "439. आपका भविष्य का आत्म पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 440, "type": "likert", "text": "440. क्या आप अपने भविष्य के आत्म को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 45,
+    "moduleName": "पहचान संकट (Identity Crisis)",
+    "questions": [
+      { "id": 441, "type": "likert", "text": "441. क्या आपने कभी पहचान संकट अनुभव किया है? (Likert Scale)" },
+      { "id": 442, "type": "likert", "text": "442. क्या आप अपने पहचान संकट को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 443, "type": "text", "text": "443. जब आप पहचान संकट में होते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 444, "type": "likert", "text": "444. क्या आप अपने पहचान संकट को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 445, "type": "forced-choice", "text": "445. आप किसे अधिक डरते हैं: पहचान संकट या स्थिरता? (Forced Choice)", "options": ["पहचान संकट", "स्थिरता"] },
+      { "id": 446, "type": "likert", "text": "446. क्या आप अपने पहचान संकट को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 447, "type": "text", "text": "447. जब आप पहचान संकट में होते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 448, "type": "likert", "text": "448. क्या आप अपने पहचान संकट को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 449, "type": "text", "text": "449. आपका पहचान संकट पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 450, "type": "likert", "text": "450. क्या आप अपने पहचान संकट को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 46,
+    "moduleName": "छाया आत्म (Shadow Self)",
+    "questions": [
+      { "id": 451, "type": "likert", "text": "451. क्या आप अपने में वह पहचानते हैं जो आप दूसरों में नापसंद करते हैं? (Likert Scale)" },
+      { "id": 452, "type": "likert", "text": "452. क्या आप अपनी छाया को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 453, "type": "text", "text": "453. जब आप अपनी छाया को देखते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 454, "type": "likert", "text": "454. क्या आप अपनी छाया को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 455, "type": "forced-choice", "text": "455. आप किसे अधिक डरते हैं: अपनी छाया या अपनी रोशनी? (Forced Choice)", "options": ["अपनी छाया", "अपनी रोशनी"] },
+      { "id": 456, "type": "likert", "text": "456. क्या आप अपनी छाया को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 457, "type": "text", "text": "457. जब आप अपनी छाया को देखते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 458, "type": "likert", "text": "458. क्या आप अपनी छाया को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 459, "type": "text", "text": "459. आपकी छाया पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 460, "type": "likert", "text": "460. क्या आप अपनी छाया को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 47,
+    "moduleName": "व्यक्तिगत मिशन (Personal Mission)",
+    "questions": [
+      { "id": 461, "type": "text", "text": "461. आपका व्यक्तिगत मिशन क्या है? (Sentence Completion)" },
+      { "id": 462, "type": "likert", "text": "462. क्या आप अपने मिशन को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 463, "type": "text", "text": "463. जब आप अपने मिशन के बारे में सोचते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 464, "type": "likert", "text": "464. क्या आप अपने मिशन को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 465, "type": "forced-choice", "text": "465. आप किसे अधिक महत्व देते हैं: मिशन या सुख? (Forced Choice)", "options": ["मिशन", "सुख"] },
+      { "id": 466, "type": "likert", "text": "466. क्या आप अपने मिशन को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 467, "type": "text", "text": "467. जब आप अपने mission से दूर होते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 468, "type": "likert", "text": "468. क्या आप अपने मिशन को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 469, "type": "text", "text": "469. आपका मिशन पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 470, "type": "likert", "text": "470. क्या आप अपने मिशन को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 48,
+    "moduleName": "विरासत (Legacy)",
+    "questions": [
+      { "id": 471, "type": "text", "text": "471. आपकी विरासत क्या है? (Sentence Completion)" },
+      { "id": 472, "type": "likert", "text": "472. क्या आप अपनी विरासत को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 473, "type": "text", "text": "473. जब आप अपनी विरासत के बारे में सोचते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 474, "type": "likert", "text": "474. क्या आप अपनी विरासत को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 475, "type": "forced-choice", "text": "475. आप किसे अधिक महत्व देते हैं: विरासत या वर्तमान? (Forced Choice)", "options": ["विरासत", "वर्तमान"] },
+      { "id": 476, "type": "likert", "text": "476. क्या आप अपनी विरासत को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 477, "type": "text", "text": "477. जब आप अपनी विरासत को खोते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 478, "type": "likert", "text": "478. क्या आप अपनी विरासत को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 479, "type": "text", "text": "479. आपकी विरासत पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 480, "type": "likert", "text": "480. क्या आप अपनी विरासत को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 49,
+    "moduleName": "जीवन शैली डिजाइन (Lifestyle Design)",
+    "questions": [
+      { "id": 481, "type": "text", "text": "481. आपकी आदर्श जीवन शैली क्या है? (Sentence Completion)" },
+      { "id": 482, "type": "likert", "text": "482. क्या आप अपनी जीवन शैली को \"पहचान\" सकते हैं? (Likert Scale)" },
+      { "id": 483, "type": "text", "text": "483. जब आप अपनी जीवन शैली के बारे में सोचते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 484, "type": "likert", "text": "484. क्या आप अपनी जीवन शैली को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 485, "type": "forced-choice", "text": "485. आप किसे अधिक महत्व देते हैं: जीवन शैली या करियर? (Forced Choice)", "options": ["जीवन शैली", "करियर"] },
+      { "id": 486, "type": "likert", "text": "486. क्या आप अपनी जीवन शैली को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 487, "type": "text", "text": "487. जब आप अपनी जीवन शैली से दूर होते हैं, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 488, "type": "likert", "text": "488. क्या आप अपनी जीवन शैली को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 489, "type": "text", "text": "489. आपकी जीवन शैली पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 490, "type": "likert", "text": "490. क्या आप अपनी जीवन शैली को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  },
+  {
+    "moduleNum": 50,
+    "moduleName": "AI व्यक्तिगतकरण (AI Personalization)",
+    "questions": [
+      { "id": 491, "type": "text", "text": "491. आप AI से क्या अपेक्षा रखते हैं? (Sentence Completion)" },
+      { "id": 492, "type": "likert", "text": "492. क्या आप AI को \"सहायक\" मानते हैं? (Likert Scale)" },
+      { "id": 493, "type": "text", "text": "493. जब आप AI का उपयोग करते हैं, तो आप क्या महसूस करते हैं? (Emotional Recall)" },
+      { "id": 494, "type": "likert", "text": "494. क्या आप AI को \"नियंत्रित\" कर सकते हैं? (Likert Scale)" },
+      { "id": 495, "type": "forced-choice", "text": "495. आप किसे अधिक महत्व देते हैं: AI या मानव? (Forced Choice)", "options": ["AI", "मानव"] },
+      { "id": 496, "type": "likert", "text": "496. क्या आप AI को \"संसाधन\" मानते हैं? (Likert Scale)" },
+      { "id": 497, "type": "text", "text": "497. जब AI गलत होता है, तो आप क्या करते हैं? (Sentence Completion)" },
+      { "id": 498, "type": "likert", "text": "498. क्या आप AI को \"संकेत\" मानते हैं? (Likert Scale)" },
+      { "id": 499, "type": "text", "text": "499. आपका AI पैटर्न क्या है? (Sentence Completion)" },
+      { "id": 500, "type": "likert", "text": "500. क्या आप AI को \"विकास\" मानते हैं? (Likert Scale)" }
+    ]
+  }
+];
+
+let currentModuleIdx = 0; // 0-बेस्ड इंडेक्स
+const TOTAL_QUESTIONS_UPPER = 500; // ट्रैक स्केल बेस
+
+// इनिशियलाइज़ेशन
+window.onload = function() {
+    initTheme();
+    buildJumperDropdown();
+    restoreSession();
+    renderActiveModule();
+};
+
+function initTheme() {
+    const savedTheme = localStorage.getItem('wizard_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').innerText = savedTheme === 'dark' ? "☀️" : "🌙";
+}
+
+function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const nextTheme = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('wizard_theme', nextTheme);
+    document.getElementById('themeBtn').innerText = nextTheme === 'dark' ? "☀️" : "🌙";
+}
+
+function buildJumperDropdown() {
+    const jumper = document.getElementById('module-jumper');
+    jumper.innerHTML = '';
+    testData.forEach((mod, idx) => {
+        jumper.innerHTML += `<option value="${idx}">मॉड्यूल ${mod.moduleNum}: ${mod.moduleName}</option>`;
+    });
+}
+
+function restoreSession() {
+    const savedIdx = localStorage.getItem('wizard_active_idx');
+    if (savedIdx !== null && savedIdx < testData.length) {
+        currentModuleIdx = parseInt(savedIdx, 10);
+    }
+}
+
+// मुख्य रेंडर फंक्शन
+function renderActiveModule() {
+    localStorage.setItem('wizard_active_idx', currentModuleIdx);
+    document.getElementById('module-jumper').value = currentModuleIdx;
+    
+    const container = document.getElementById('wizard-form-container');
+    container.innerHTML = '';
+
+    const mod = testData[currentModuleIdx];
+    const savedResponses = JSON.parse(localStorage.getItem('wizard_responses')) || {};
+
+    // मॉड्यूल विजार्ड कार्ड बनाएं
+    const wizardCard = document.createElement('div');
+    wizardCard.className = 'module-wizard-card';
+    
+    wizardCard.innerHTML = `
+        <div class="module-header">
+            <h3 class="module-title">मॉड्यूल ${mod.moduleNum}: ${mod.moduleName}</h3>
+            <span class="module-local-progress" id="local-counter">0 / ${mod.questions.length}</span>
+        </div>
+    `;
+
+    // प्रश्न रेंडर करें
+    mod.questions.forEach(q => {
+        const qBlock = document.createElement('div');
+        qBlock.className = 'question-block';
+        qBlock.innerHTML = `<label class="question-text">${q.text}</label>`;
+
+        const savedVal = savedResponses[q.id] || '';
+
+        if (q.type === 'text' || q.type === 'number') {
+            qBlock.innerHTML += `<input type="${q.type}" class="input-field q-input" data-id="${q.id}" value="${savedVal}" oninput="handleInput(this)">`;
+        } else if (q.type === 'likert') {
+            let selectHtml = `<select class="input-field q-input" data-id="${q.id}" onchange="handleInput(this)"><option value="">--चुनें--</option>`;
+            for(let i=1; i<=7; i++) {
+                let selected = savedVal == i ? 'selected' : '';
+                selectHtml += `<option value="${i}" ${selected}>${i} - ${getLikertLabel(i)}</option>`;
+            }
+            selectHtml += `</select>`;
+            qBlock.innerHTML += selectHtml;
+        } else if (q.type === 'mcq') {
+            let selectHtml = `<select class="input-field q-input" data-id="${q.id}" onchange="handleInput(this)"><option value="">--चुनें--</option>`;
+            q.options.forEach(opt => {
+                let selected = savedVal === opt ? 'selected' : '';
+                selectHtml += `<option value="${opt}" ${selected}>${opt}</option>`;
+            });
+            selectHtml += `</select>`;
+            qBlock.innerHTML += selectHtml;
+        }
+
+        wizardCard.appendChild(qBlock);
+    });
+
+    container.appendChild(wizardCard);
+    
+    updateStatsAndLabels();
+}
+
+function getLikertLabel(val) {
+    const labels = {1: "बिल्कुल नहीं", 2: "लगभग नहीं", 3: "शायद नहीं", 4: "तटस्थ", 5: "कुछ हद तक सहमत", 6: "सहमत", 7: "पूरी तरह सहमत"};
+    return labels[val] || '';
+}
+
+// स्टेट ट्रैकिंग और कैलकुलेशन
+function handleInput(element) {
+    const qId = element.getAttribute('data-id');
+    const value = element.value;
+
+    const savedResponses = JSON.parse(localStorage.getItem('wizard_responses')) || {};
+    if (value.trim() === "") {
+        delete savedResponses[qId];
+    } else {
+        savedResponses[qId] = value;
+    }
+    localStorage.setItem('wizard_responses', JSON.stringify(savedResponses));
+
+    updateStatsAndLabels();
+}
+
+function updateStatsAndLabels() {
+    const savedResponses = JSON.parse(localStorage.getItem('wizard_responses')) || {};
+    const mod = testData[currentModuleIdx];
+
+    // 1. स्थानीय मॉड्यूल कैलकुलेशन
+    let localFilled = 0;
+    mod.questions.forEach(q => {
+        if (savedResponses[q.id] && savedResponses[q.id].trim() !== "") localFilled++;
+    });
+    document.getElementById('local-counter').innerText = `${localFilled} / ${mod.questions.length}`;
+
+    // 2. ओवरऑल कैलकुलेशन
+    let totalFilled = Object.keys(savedResponses).length;
+    document.getElementById('total-count-label').innerText = `${totalFilled} / ${TOTAL_QUESTIONS_UPPER}`;
+    
+    let percentage = ((totalFilled / TOTAL_QUESTIONS_UPPER) * 100).toFixed(1);
+    document.getElementById('total-pct-label').innerText = `${percentage}%`;
+
+    document.getElementById('active-mod-label').innerText = `${currentModuleIdx + 1} / ${testData.length}`;
+
+    // 3. नेविगेशन बटन्स स्टेट
+    document.getElementById('btn-prev').disabled = (currentModuleIdx === 0);
+    document.getElementById('btn-next').disabled = (currentModuleIdx === testData.length - 1);
+}
+
+// नेविगेशन फंक्शन्स
+function changeModule(step) {
+    const targetIdx = currentModuleIdx + step;
+    if (targetIdx >= 0 && targetIdx < testData.length) {
+        currentModuleIdx = targetIdx;
+        renderActiveModule();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function jumpToModule(idx) {
+    currentModuleIdx = parseInt(idx, 10);
+    renderActiveModule();
+}
+
+// एक्सपोर्ट और इम्पोर्ट सिस्टम
+function exportJSON(type) {
+    const savedResponses = JSON.parse(localStorage.getItem('wizard_responses')) || {};
+    let dataToExport = {};
+    let filename = "psychometric_full_backup.json";
+
+    if (type === 'partial') {
+        const mod = testData[currentModuleIdx];
+        mod.questions.forEach(q => {
+            if (savedResponses[q.id]) dataToExport[q.id] = savedResponses[q.id];
+        });
+        filename = `module_${mod.moduleNum}_backup.json`;
+    } else {
+        dataToExport = savedResponses;
+    }
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToExport, null, 4));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", filename);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+}
+
+function triggerImport() {
+    document.getElementById('import-file-input').click();
+}
+
+function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const importedData = JSON.parse(e.target.result);
+            const savedResponses = JSON.parse(localStorage.getItem('wizard_responses')) || {};
+            
+            // डेटा मर्ज करें (ओवरराइट नहीं करेगा, पुरानी प्रोग्रेस बनी रहेगी)
+            Object.assign(savedResponses, importedData);
+            
+            localStorage.setItem('wizard_responses', JSON.stringify(savedResponses));
+            alert("डेटा सफलतापूर्वक इम्पोर्ट और मर्ज कर दिया गया है!");
+            renderActiveModule();
+        } catch (error) {
+            alert("त्रुटि: फ़ाइल फॉर्मेट सही JSON नहीं है।");
+        }
+    };
+    reader.readAsText(file);
+}
+
+// स्मार्ट हार्ड रीसेट (टाइमस्टैम्प बैकअप के साथ)
+function hardReset() {
+    const userConfirm = confirm("क्या आप वाकई रीसेट करना चाहते हैं? आपका वर्तमान डेटा डिलीट करने से पहले एक बैकअप फाइल ऑटोमैटिकली डाउनलोड हो जाएगी ताकि आपकी मेहनत सुरक्षित रहे।");
+    if (userConfirm) {
+        // डिलीट करने से पहले ऑटो-बैकअप दें
+        exportJSON('full');
+        
+        // क्लियर स्टेट
+        localStorage.removeItem('wizard_responses');
+        localStorage.removeItem('wizard_active_idx');
+        currentModuleIdx = 0;
+        
+        alert("पुराना डेटा साफ़ हो चुका है! नया सेशन शुरू कर दिया गया है।");
+        renderActiveModule();
+    }
+}
+</script>
+
+</body>
+</html>
